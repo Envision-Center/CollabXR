@@ -3,6 +3,7 @@ using CollabXR.Objects.Components;
 using CollabXR.VR;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using NetworkPlayer = CollabXR.Networking.NetworkPlayer;
 
 namespace CollabXR.Tools
@@ -25,6 +26,10 @@ namespace CollabXR.Tools
 
 		public GameObject controllerButtons;
 
+		[Header("Haptics")]
+		[Tooltip("Plays when reaching into a new grabbable object. X is intensity from 0 to 1, Y is duration in seconds, and Z is frequency in Hz (use 0 for default).")]
+		private Vector3 hapticsCanGrab = new Vector3(0.25f, 0.15f, 20.0f);
+
 		private void Awake()
 		{
 			handRef = GetComponentInParent<RigHandRef>();
@@ -38,10 +43,18 @@ namespace CollabXR.Tools
 
 		public void SetPotentialGrab(GameObject obj)
 		{
+			NetworkGrabbable previousGrab = potentialGrab;
 			potentialGrab = obj?.GetComponentInParent<NetworkGrabbable>();
 			if (potentialGrab != null && !potentialGrab.IsIndepedentObject)
 			{
 				potentialGrab = potentialGrab.ParentGrabbable;
+			}
+
+			// If the object we can grab changed, and exists...
+			if (previousGrab != potentialGrab && potentialGrab != null)
+			{
+				// Play haptic feedback for the user
+				handRef.Hand.Value.PlayHaptics(hapticsCanGrab.x, hapticsCanGrab.y, hapticsCanGrab.z);
 			}
 
 			onCanGrab.Invoke(potentialGrab);
