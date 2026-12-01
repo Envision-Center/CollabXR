@@ -1,9 +1,11 @@
 using CollabXR.Desktop;
 using CollabXR.Environments;
-using CollabXR.ModPackager.EnvironmentExtras;
 using CollabXR.ModExtras;
+using CollabXR.ModPackager.EnvironmentExtras;
 using Meta.XR.EnvironmentDepth;
 using UnityEngine;
+using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features.Meta;
 
 namespace CollabXR.VR
 {
@@ -34,6 +36,7 @@ namespace CollabXR.VR
 		public static readonly EventVariable<bool> PassthroughOn = new();
 		public static readonly EventVariable<OcclusionMethods> OcclusionMethod = new();
 		Material storedSkybox;
+
 		protected override void Awake()
 		{
 			base.Awake();
@@ -51,9 +54,9 @@ namespace CollabXR.VR
 		}
 
 		private void Start()
-		{			
+		{
 			Debug.Log($"Starting passthrough.. {PassthroughOn.Value}");
-			PassthroughOn.Value = HardwareConfig.IsMetaDevice ? OVRManager.IsPassthroughRecommended() : passthroughOnInitial;			
+			PassthroughOn.Value = HardwareConfig.IsMetaDevice ? OVRManager.IsPassthroughRecommended() : passthroughOnInitial;
 			OcclusionMethod.Value = occlusionMethodInitial;
 			SetOcclusionLiveDepth(OcclusionMethod.Value == OcclusionMethods.LiveDepth);
 			UpdateOcclusionSystem();
@@ -78,6 +81,12 @@ namespace CollabXR.VR
 
 		public void TriggerScenePassthroughEvents()
 		{
+			if (EnvironmentManager.Instance == null)
+			{
+				Debug.LogError("Passthrough: Environment Manager instance not found");
+				return;
+			}
+
 			EnvironmentScene scene = EnvironmentManager.Instance.currentEnvInstance;
 			if (scene)
 			{
@@ -106,8 +115,24 @@ namespace CollabXR.VR
 			if (!WaitingForCameraHardwareDelay && HardwareConfig.type != HardwareType.Desktop)
 			{
 				Debug.Log($"Updating skybox visibility: PassthroughOn={PassthroughOn.Value}, SkyboxOnInPassthrough={SkyboxOnInPassthrough}");
-				mainCamera.clearFlags = PassthroughOn.Value && !SkyboxOnInPassthrough ? CameraClearFlags.Color : CameraClearFlags.Skybox;
+				bool renderPassthrough = PassthroughOn.Value && !SkyboxOnInPassthrough;
+				mainCamera.clearFlags = renderPassthrough ? CameraClearFlags.Color : CameraClearFlags.Skybox;
 				mainCamera.backgroundColor = Color.clear;
+
+				// Toggle boundary visibility
+				// https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@2.6/manual/features/boundary-visibility.html
+				BoundaryVisibilityFeature boundaryVisibility = OpenXRSettings.Instance.GetFeature<BoundaryVisibilityFeature>();
+				XrBoundaryVisibility visibilityState = renderPassthrough ? XrBoundaryVisibility.VisibilitySuppressed : XrBoundaryVisibility.VisibilityNotSuppressed;
+
+				var result = boundaryVisibility.TryRequestBoundaryVisibility(visibilityState);
+				if ((int)result == BoundaryVisibilityFeature.XR_BOUNDARY_VISIBILITY_SUPPRESSION_NOT_ALLOWED_META)
+				{
+					Debug.LogError("Passthrough: suppressing boundary not allowed");
+				}
+				else if (result < 0)
+				{
+					Debug.LogError($"Passthrough: failed to set boundary visibility to {visibilityState}: error {result}");
+				}
 			}
 		}
 
@@ -150,6 +175,7 @@ namespace CollabXR.VR
 		}
 
 		public void TogglePassthrough() => PassthroughOn.Value = !PassthroughOn.Value;
+
 		public void SetOcclusionLiveDepth(bool value)
 		{
 			OcclusionMethod.Value = value ? OcclusionMethods.LiveDepth : OcclusionMethods.Basic;
