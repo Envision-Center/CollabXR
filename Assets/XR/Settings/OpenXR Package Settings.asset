@@ -1400,7 +1400,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f61610f95074135a9fd060fc37c4788, type: 3}
   m_Name: BoundaryVisibilityFeature Standalone
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: Boundary Visibility'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.meta-boundary-visibility
@@ -1410,7 +1410,7 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_SuppressVisibility: 0
+  m_SuppressVisibility: 1
 --- !u!114 &-663079246788158670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1791,7 +1791,7 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   m_CameraImageSupport: 0
-  m_PassthroughPreSplashScreen: 0
+  m_PassthroughPreSplashScreen: 1
 --- !u!114 &2153421553576832095
 MonoBehaviour:
   m_ObjectHideFlags: 0
