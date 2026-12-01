@@ -93,9 +93,8 @@ namespace CollabXR.Environments
 		{
 			public Guid currentEnvironmentGuid;
 			public int currentTeleportIndex;
-			public bool isNewEnvironment;
 		}
-		[Networked, OnChangedRender(nameof(OnSelectionChanged))]
+		[Networked, OnChangedRender(nameof(HandleNetworkedEnvironmentChange))]
 		NetworkedEnvironmentState networkedState { get; set; }
 
 
@@ -105,12 +104,6 @@ namespace CollabXR.Environments
 
 		private bool loadingScene;
 		private bool disconnected;
-		
-		/// <summary>
-		/// Blocks selection changes until the current authority finishes loading.
-		/// </summary>
-		[Networked]
-		private NetworkBool environmentChangeInProgress { get; set; }
 
 		///
 		/// EVENTS
@@ -190,11 +183,21 @@ namespace CollabXR.Environments
 		/// <summary>
 		/// Loads a changed environment on each client, or applies a changed teleport index.
 		/// </summary>
-		private void OnSelectionChanged()
+		private void HandleNetworkedEnvironmentChange()
 		{
-			if (networkedState.isNewEnvironment)
+			if (disconnected || loadingScene || Object == null || !Object.IsValid)
 			{
-				LoadEnvironmentSceneLocal(environmentLibrary.GetEntry(networkedState.currentEnvironmentGuid));
+				return;
+			}
+
+			EnvironmentEntry entry = environmentLibrary.GetEntry(networkedState.currentEnvironmentGuid);
+			if (entry == null)
+			{
+				return;
+			}
+			if (currState.currentEnvInstance == null || !IsSameScene(currState.activeEnvironmentEntry, entry))
+			{
+				LoadEnvironmentSceneLocal(entry);
 				// OnSceneLoadComplete eventually calls Teleport as well, once the environment is loaded
 				return;
 			}
@@ -231,7 +234,6 @@ namespace CollabXR.Environments
 
 		/// <summary>
 		/// Given an Environment Entry from the bundle, tries to load the environment scene into the current room.
-		/// Releases the room's change lock if the authority's selected environment fails to load.
 		/// 
 		/// Calls OnSceneLoadComplete on additive scene load completion.
 		/// 
@@ -255,15 +257,14 @@ namespace CollabXR.Environments
 
 			if (disconnected || loadingScene || entry == null)
 			{
-				TryUnlockEnvironmentChange(entry.assetGUID);
 				return;
 			}
 
 			if (currState.currentEnvInstance != null && 
-				currState.activeEnvironmentEntry.assetGUID == entry.assetGUID)
+				IsSameScene(currState.activeEnvironmentEntry, entry))
 			{
-				// "FAIL" CASE: really just a no-op, early return when we're trying to load the same scene
-				TryUnlockEnvironmentChange(entry.assetGUID);
+				// just run the teleport if the environment hasn't changed
+				Teleport(currState.currentEnvInstance, networkedState.currentTeleportIndex);
 				return;
 			}
 
@@ -280,19 +281,22 @@ namespace CollabXR.Environments
 				if (reference == null)
 				{
 					// FAIL CASE: reference for remote environment not found after loading
-					loadingScene = false;
-					TryUnlockEnvironmentChange(entry.assetGUID);
+					FinishLocalLoad(entry.assetGUID).Forget();
 
 					return;
 				}
+				path = reference.Path;
 			}
-			if (disconnected)
+			if (disconnected || Object == null || !Object.IsValid)
 			{
 				// FAIL CASE: client has disconnected from the room while a LoadModForEnvironment task was in progress
-				loadingScene = false;
-				ModManager.ReleaseScene(reference);
-				TryUnlockEnvironmentChange(entry.assetGUID);
-
+				FinishLocalLoad(entry.assetGUID, reference: reference).Forget();
+				return;
+			}
+			if (entry.assetGUID != networkedState.currentEnvironmentGuid)
+			{
+				// FAIL CASE: networkedState changed during the load task
+				FinishLocalLoad(entry.assetGUID, reference: reference).Forget();
 				return;
 			}
 
@@ -313,11 +317,8 @@ namespace CollabXR.Environments
 				// FAIL CASE: just in case the scene load fails so we can clean up all the flags and references we've created
 				// but won't end up using due to the load failing
 
-				loadingScene = false;
-				ModManager.ReleaseScene(reference);
-				TryUnlockEnvironmentChange(entry.assetGUID);
-				
 				Debug.LogError($"Failed to load environment scene at {path}: {exception}");
+				FinishLocalLoad(entry.assetGUID, reference: reference).Forget();
 				return;
 			}
 		}
@@ -329,7 +330,6 @@ namespace CollabXR.Environments
 		public void DisconnectFromEnvironment()
 		{
 			disconnected = true;
-			loadingScene = false;
 			
 			Scene scene = currState.currentEnvInstance != null
 				? currState.currentEnvInstance.gameObject.scene
@@ -355,16 +355,17 @@ namespace CollabXR.Environments
 		private void OnSceneLoadComplete(EnvironmentEntry entry, Scene loadedScene, SceneReference reference)
 		{
 			bool activated = false; // local flag to let 
-			loadingScene = false;
 
-			if (disconnected)
+			if (disconnected || Object == null || !Object.IsValid ||
+				entry.assetGUID != networkedState.currentEnvironmentGuid)
 			{
-				ModManager.ReleaseScene(reference);
-				TryUnlockEnvironmentChange(entry.assetGUID);
+				FinishLocalLoad(entry.assetGUID, loadedScene, reference).Forget();
+				return;
 			}
 			if (!loadedScene.IsValid())
 			{
 				Debug.LogError($"Failed to find loaded environment scene at {entry.scenePath}.");
+				FinishLocalLoad(entry.assetGUID, loadedScene, reference).Forget();
 				return;
 			}
 
@@ -393,6 +394,7 @@ namespace CollabXR.Environments
 			if (sceneScript == null)
 			{
 				Debug.LogError("Failed to find EnvironmentScene in loaded scene.");
+				FinishLocalLoad(entry.assetGUID, loadedScene, reference).Forget();
 				return;
 			}
 
@@ -419,31 +421,44 @@ namespace CollabXR.Environments
 			
 			// teleport user to proper location
 
-			Teleport(sceneScript, networkedState.currentTeleportIndex);
+			if (!disconnected && Object != null && Object.IsValid &&
+				entry.assetGUID == networkedState.currentEnvironmentGuid)
+			{
+				Teleport(sceneScript, networkedState.currentTeleportIndex);
+			}
+			FinishLocalLoad(entry.assetGUID).Forget();
 			OnEnvironmentLoadComplete.Invoke();
-
-			TryUnlockEnvironmentChange(entry.assetGUID);
 		}
 
 		/// <summary>
-		/// Unlocks changes only for the authority's current selection while connected.
+		/// Shared load completion handler for both successes and failures.
+		/// 
+		/// On success, only the environment GUID is passed so nothing gets unloaded and
+		/// the only thing that happens is the loadingScene flag gets unset.
+		/// 
+		/// On failure, any scene that finished loading/partially loaded gets unloaded.
+		/// If no scene was loaded during this failure, the behavior is identical to the success case.
+		/// 
+		/// In any case, if the networkedState has changed during this loadtask, we run back the environment loading
 		/// </summary>
 		/// <param name="environmentGuid">The environment whose load has finished or failed.</param>
-		private void TryUnlockEnvironmentChange(Guid environmentGuid)
+		private async UniTask FinishLocalLoad(Guid environmentGuid, Scene scene = default, SceneReference reference = null)
 		{
-			if (!disconnected && Object.HasStateAuthority && networkedState.currentEnvironmentGuid == environmentGuid)
+			try
 			{
-				environmentChangeInProgress = false;
+				await UnloadSceneAndRelease(scene, reference);
 			}
-		}
-		private bool TryLockEnvironmentChange(Guid environmentGuid)
-		{
-			if (!environmentChangeInProgress)
+			finally
 			{
-				environmentChangeInProgress = true;
-				return true;
+				loadingScene = false;
+
+				// if everything is normal EXCEPT that our environment is outdated from the current EnvironmentGuid,
+				// start up another environment load request
+				if (!disconnected && Object != null && Object.IsValid && environmentGuid != networkedState.currentEnvironmentGuid)
+				{
+					HandleNetworkedEnvironmentChange();
+				}
 			}
-			return false;
 		}
 
 		/// <summary>
@@ -471,13 +486,13 @@ namespace CollabXR.Environments
 		/// 
 		/// Validates a requested environment and teleport, then publishes the supplied
 		/// selection or stores it while waiting for state authority.
-		/// Rejects requests while this client is loading or the room's change lock is set.
+		/// Rejects requests while this client is already loading a scene.
 		/// </summary>
 		/// <param name="entry">The current library entry to select, including the active scene.</param>
 		/// <param name="teleportIndex">The teleport to apply in the selected environment.</param>
 		public void RequestRoomEnvironmentChange(EnvironmentEntry entry, int teleportIndex)
 		{
-			if (loadingScene || environmentChangeInProgress)
+			if (disconnected || loadingScene)
 			{
 				// there's already something loading
 				return;
@@ -520,23 +535,18 @@ namespace CollabXR.Environments
 		/// <param name="teleportIndex">The teleport to publish with the environment GUID.</param>
 		private void ChangeEnvironmentWithAuthority(EnvironmentEntry entry, int teleportIndex)
 		{
-			// only trigger an environment change lock when the actual environment is changing
-			if (networkedState.currentEnvironmentGuid != entry.assetGUID) {
-				TryLockEnvironmentChange(entry.assetGUID);
-			}
-			bool isNewEnvironment = currState.activeEnvironmentEntry == null || entry.assetGUID != currState.activeEnvironmentEntry.assetGUID;
+			// this causes networkedState to propatage across all clients
 			networkedState = new NetworkedEnvironmentState
 			{
 				currentEnvironmentGuid = entry.assetGUID,
-				currentTeleportIndex = teleportIndex,
-				isNewEnvironment = isNewEnvironment
+				currentTeleportIndex = teleportIndex
 			};
+			HandleNetworkedEnvironmentChange(); // redundant call, since networkedState update triggers OnSelectionChanged
 		}
 
 		/// <summary>
 		/// Captures and clears the pending request when authority is granted, then
 		/// passes both request inputs through the normal validation path.
-		/// Resolves an inherited loading lock before rechecking the pending request.
 		/// </summary>
 		public void StateAuthorityChanged()
 		{
@@ -604,7 +614,7 @@ namespace CollabXR.Environments
 		/// <summary>
 		/// Notifies menu listeners after a library rebuild, even if the room entry is missing.
 		/// Resolves the room GUID once and loads it even when no scene has loaded yet.
-		/// Unlocks selection changes if the authority's entry is still missing after refresh.
+		/// Skips loading for this client if the entry is still missing after refresh.
 		/// </summary>
 		public void OnSimpleModLoaderRefresh()
 		{
@@ -621,7 +631,6 @@ namespace CollabXR.Environments
 				// Could be caused by a client not having the same repositories as the host.
 				// Since environments are global, we can't just load the default environment.
 				// TODO: Look into the possibility of falling back to a default environment ONLY FOR THIS CLIENT.
-				TryUnlockEnvironmentChange(networkedState.currentEnvironmentGuid);
 				Debug.LogError($"Environment {networkedState.currentEnvironmentGuid} was not found after the library refresh.");
 				return;
 			}
