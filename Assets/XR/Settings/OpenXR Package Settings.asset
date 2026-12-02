@@ -311,8 +311,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   features:
   - {fileID: 8939436514962030089}
+  - {fileID: -6110208461956909370}
   - {fileID: 2981082681113066159}
   - {fileID: -2133075289399370915}
+  - {fileID: -2564623721129770463}
+  - {fileID: -1765246743338077436}
+  - {fileID: 381657899357660300}
+  - {fileID: 4634465157866247428}
   - {fileID: -7263111062506384090}
   - {fileID: 7949777289012329998}
   - {fileID: -7712877646742837990}
@@ -335,6 +340,7 @@ MonoBehaviour:
   - {fileID: -3566151736085365116}
   - {fileID: -5715251030562832646}
   - {fileID: -663079246788158670}
+  - {fileID: 2153421553576832095}
   - {fileID: -6767052341488619190}
   - {fileID: -1235015324958969624}
   - {fileID: 5963683322258289641}
@@ -343,18 +349,12 @@ MonoBehaviour:
   - {fileID: 6197816839506091145}
   - {fileID: -4242655721936709871}
   - {fileID: -2711231158940380890}
+  - {fileID: -3877980253712848769}
   - {fileID: 751012036287765511}
   - {fileID: -2691120312125589117}
   - {fileID: 91178344987722012}
   - {fileID: -8515893981047732072}
   - {fileID: -4216109176926363082}
-  - {fileID: -6110208461956909370}
-  - {fileID: -2564623721129770463}
-  - {fileID: 2153421553576832095}
-  - {fileID: -3877980253712848769}
-  - {fileID: 4634465157866247428}
-  - {fileID: -1765246743338077436}
-  - {fileID: 381657899357660300}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -1118,7 +1118,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6a75d1f5ff90154ea2a8e58222a1f59, type: 3}
   m_Name: FoveatedRenderingFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 1
+  m_enabled: 0
   nameUi: Foveated Rendering
   version: 1
   featureIdInternal: com.unity.openxr.feature.foveatedrendering

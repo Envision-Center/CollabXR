@@ -5,7 +5,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "3e7f8c52eb46548aa6c55db054112fab4ec48211"
+      "hash": "0369109189afdabab07900722fe2eb87215707bd"
     },
     "com.atteneder.gltfast": {
       "version": "6.20.0",
@@ -21,7 +21,7 @@
       "url": "https://package.openupm.com"
     },
     "com.cesium.unity": {
-      "version": "1.21.0",
+      "version": "1.27.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
