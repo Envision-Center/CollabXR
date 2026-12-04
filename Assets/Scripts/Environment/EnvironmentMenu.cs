@@ -1,7 +1,10 @@
+using System;
+using System.Collections.Generic;
 using CollabXR.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 namespace CollabXR.Environments
 {
@@ -15,19 +18,27 @@ namespace CollabXR.Environments
 		[SerializeField]
 		private TMP_Text pageCountText;
 		[SerializeField]
-		private TMP_Text teleportName;
+		[FormerlySerializedAs("teleportName")]
+		private TMP_Text environmentName;
 		[SerializeField]
 		private CategoryButtonList categoryButtonList;
 		[SerializeField]
 		private Transform objectButtonParent;
 		[SerializeField]
 		private Transform extensionsParent;
+		[SerializeField]
+		private ScrollRect teleportScrollRect;
+		[SerializeField]
+		private Button teleportButtonTemplate;
+		[SerializeField]
+		private Sprite defaultThumbnailSprite;
 
 		private ObjectButton[] objectButtons;
-		private Sprite modThumbnail;
+		private EnvironmentCategory selectedCategory;
+		private readonly Dictionary<EnvironmentEntry, Sprite> thumbnails = new();
+		private readonly List<Button> teleportButtons = new();
 		private int pageIndex;
 		private int selectedTeleportIndex;
-		private bool started;
 
 		public EnvironmentEntry selectedEnvironment { get; private set; }
 
@@ -35,7 +46,9 @@ namespace CollabXR.Environments
 		{
 			get
 			{
-				return selectedEnvironment.teleports[selectedTeleportIndex];
+				return selectedEnvironment?.teleports != null && selectedTeleportIndex >= 0 &&
+					selectedTeleportIndex < selectedEnvironment.teleports.Count
+					? selectedEnvironment.teleports[selectedTeleportIndex] : string.Empty;
 			}
 		}
 
@@ -54,24 +67,15 @@ namespace CollabXR.Environments
 				int captured = i;
 				objectButtons[i].OnClick.AddListener(() =>
 				{
-					SetSelectedTeleport(captured);
+					SelectEnvironmentButton(captured);
 				});
 			}
 		}
 
 		private void Start()
 		{
-			started = true;
 			EnvironmentManager.Instance.OnEnvironmentLibraryChanged += RefreshLibrary;
 			RefreshLibrary();
-		}
-
-		private void OnEnable()
-		{
-			if (started && selectedEnvironment != null && selectedEnvironment.teleports.Count > selectedTeleportIndex)
-			{
-				teleportName.text = selectedTeleport;
-			}
 		}
 
 		protected override void OnDestroy()
@@ -81,105 +85,169 @@ namespace CollabXR.Environments
 			{
 				EnvironmentManager.Instance.OnEnvironmentLibraryChanged -= RefreshLibrary;
 			}
-			ClearModThumbnail();
+			ClearThumbnails();
 		}
 
 		public void Teleport()
 		{
-			if (selectedEnvironment != null && selectedEnvironment.availableOnThisPlatform && selectedEnvironment.teleports.Count > 0)
+			RequestTeleport(selectedEnvironment, selectedTeleportIndex);
+		}
+
+		private void RequestTeleport(EnvironmentEntry entry, int teleportIndex)
+		{
+			if (entry == null || entry != selectedEnvironment || !entry.availableOnThisPlatform ||
+				teleportIndex < 0 || teleportIndex >= entry.teleports.Count)
 			{
-				EnvironmentManager.Instance.RequestRoomEnvironmentChange(selectedEnvironment, selectedTeleportIndex);
+				return;
 			}
+			selectedTeleportIndex = teleportIndex;
+			EnvironmentManager.Instance.RequestRoomEnvironmentChange(entry, teleportIndex);
 		}
 
 		private void RefreshLibrary()
 		{
-			ClearModThumbnail();
-			selectedEnvironment = null;
-			if (EnvironmentManager.Instance.EnvironmentCategories.Count > 0)
-			{
-				ShowCategories();
-				SetSelectedEnvironment(EnvironmentManager.Instance.EnvironmentCategories[0].entries[0]);
-			}
-			else
-			{
-				categoryButtonList.ResetCategoryButtons();
-				teleportName.text = "No environments";
-				SetPage(0);
-			}
-		}
-
-		private void ShowCategories()
-		{
+			Guid previousGuid = selectedEnvironment?.assetGUID ?? Guid.Empty;
+			string previousCategory = selectedCategory?.name;
+			int previousTeleportIndex = selectedTeleportIndex;
+			ClearThumbnails();
 			categoryButtonList.ResetCategoryButtons();
+			selectedCategory = null;
+			selectedEnvironment = null;
+
 			var categories = EnvironmentManager.Instance.EnvironmentCategories;
+			int categoryIndex = 0;
+			EnvironmentEntry restoredEntry = null;
 			for (int i = 0; i < categories.Count; i++)
 			{
 				EnvironmentCategory category = categories[i];
-				categoryButtonList.InstantiateCategoryButton(category.name, () =>
+				categoryButtonList.InstantiateCategoryButton(category.name, () => SelectCategory(category));
+				if (restoredEntry == null && string.Equals(category.name, previousCategory, StringComparison.OrdinalIgnoreCase))
 				{
-					ShowEnvironments(category);
-				});
+					categoryIndex = i;
+				}
+				foreach (EnvironmentEntry entry in category.entries)
+				{
+					if (entry.assetGUID == previousGuid)
+					{
+						categoryIndex = i;
+						restoredEntry = entry;
+					}
+				}
+			}
+			if (categories.Count == 0)
+			{
+				SetPage(0);
+				return;
+			}
+
+			categoryButtonList.Select(categoryIndex);
+			if (restoredEntry != null && objectButtons.Length > 0)
+			{
+				SetPage(selectedCategory.entries.IndexOf(restoredEntry) / objectButtons.Length);
+				SetSelectedEnvironment(restoredEntry);
+				selectedTeleportIndex = Mathf.Clamp(previousTeleportIndex, 0, Mathf.Max(0, restoredEntry.teleports.Count - 1));
 			}
 		}
 
-		private void ShowEnvironments(EnvironmentCategory category)
+		private void SelectCategory(EnvironmentCategory category)
 		{
-			categoryButtonList.ResetCategoryButtons();
-			categoryButtonList.InstantiateCategoryButton("← Categories", ShowCategories);
-			foreach (EnvironmentEntry entry in category.entries)
+			selectedCategory = category;
+			SetPage(0);
+		}
+
+		private void SelectEnvironmentButton(int buttonIndex)
+		{
+			int index = buttonIndex + pageIndex * objectButtons.Length;
+			if (selectedCategory != null && index >= 0 && index < selectedCategory.entries.Count)
 			{
-				string label = entry.formattedSceneName + (entry.availableOnThisPlatform ? "" : " (Unavailable)");
-				categoryButtonList.InstantiateCategoryButton(label, () =>
-				{
-					SetSelectedEnvironment(entry);
-				});
-			}
-			if (category.entries.Count > 0)
-			{
-				categoryButtonList.Select(1);
+				SetSelectedEnvironment(selectedCategory.entries[index]);
 			}
 		}
 
 		private void SetSelectedEnvironment(EnvironmentEntry entry)
 		{
-			ClearModThumbnail();
 			selectedEnvironment = entry;
-			if (selectedEnvironment.thumbnail != null && selectedEnvironment.teleportThumbnails.Count == 0)
-			{
-				Texture2D texture = selectedEnvironment.thumbnail;
-				modThumbnail = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
-			}
 			selectedTeleportIndex = 0;
-			SetPage(0);
-			if (selectedEnvironment.teleports.Count > 0)
-			{
-				SetSelectedTeleport(0);
-			}
-			else
-			{
-				teleportName.text = "No teleports";
-			}
+			environmentName.richText = false;
+			environmentName.text = entry == null ? "No environments" :
+				entry.formattedSceneName + (entry.availableOnThisPlatform ? "" : " (Unavailable)");
+			RebuildTeleportButtons();
+			SetButtons();
 		}
 
-		private void ClearModThumbnail()
+		private void RebuildTeleportButtons()
 		{
-			if (modThumbnail != null)
+			foreach (Button button in teleportButtons)
 			{
-				Destroy(modThumbnail);
+				// Destroy is deferred; hide old destinations immediately.
+				button.gameObject.SetActive(false);
+				Destroy(button.gameObject);
 			}
-			modThumbnail = null;
+			teleportButtons.Clear();
+			EnvironmentEntry entry = selectedEnvironment;
+			if (entry != null)
+			{
+				if (entry.teleports.Count == 0)
+				{
+					CreateTeleportButton("No teleports", false);
+				}
+				for (int i = 0; i < entry.teleports.Count; i++)
+				{
+					int teleportIndex = i;
+					Button button = CreateTeleportButton(entry.teleports[i], entry.availableOnThisPlatform);
+					button.onClick.AddListener(() => RequestTeleport(entry, teleportIndex));
+				}
+			}
+			LayoutRebuilder.ForceRebuildLayoutImmediate(teleportScrollRect.content);
+			teleportScrollRect.StopMovement();
+			teleportScrollRect.verticalNormalizedPosition = 1;
 		}
 
-		private void SetSelectedTeleport(int buttonIndex)
+		private Button CreateTeleportButton(string label, bool interactable)
 		{
-			int index = buttonIndex + pageIndex * objectButtons.Length;
-			if (selectedEnvironment == null || index < 0 || index >= selectedEnvironment.teleports.Count)
+			Button button = Instantiate(teleportButtonTemplate, teleportScrollRect.content);
+			button.name = label;
+			TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
+			text.richText = false;
+			text.text = label;
+			text.enableAutoSizing = true;
+			text.fontSizeMin = 12;
+			text.fontSizeMax = 16;
+			text.overflowMode = TextOverflowModes.Ellipsis;
+			button.interactable = interactable;
+			button.gameObject.SetActive(true);
+			teleportButtons.Add(button);
+			return button;
+		}
+
+		private Sprite GetThumbnail(EnvironmentEntry entry)
+		{
+			if (entry.thumbnail == null)
 			{
-				return;
+				return defaultThumbnailSprite;
 			}
-			selectedTeleportIndex = index;
-			teleportName.text = selectedTeleport;
+			// Preserve the original sprite's crop for built-in environments.
+			if (entry.teleportThumbnails.Count > 0 && entry.teleportThumbnails[0] != null &&
+				entry.teleportThumbnails[0].texture == entry.thumbnail)
+			{
+				return entry.teleportThumbnails[0];
+			}
+			if (!thumbnails.TryGetValue(entry, out Sprite thumbnail))
+			{
+				Texture2D texture = entry.thumbnail;
+				thumbnail = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+				thumbnails.Add(entry, thumbnail);
+			}
+			return thumbnail;
+		}
+
+		private void ClearThumbnails()
+		{
+			foreach (Sprite thumbnail in thumbnails.Values)
+			{
+				Destroy(thumbnail);
+			}
+			thumbnails.Clear();
 		}
 
 		private void SetButtons()
@@ -187,20 +255,23 @@ namespace CollabXR.Environments
 			for (int i = 0; i < objectButtons.Length; i++)
 			{
 				int index = i + pageIndex * objectButtons.Length;
-				bool exists = selectedEnvironment?.teleports != null && index < selectedEnvironment.teleports.Count;
+				bool exists = selectedCategory != null && index < selectedCategory.entries.Count;
 				objectButtons[i].SetShown(exists);
+				objectButtons[i].ClearOverlay();
 				if (!exists)
 				{
+					objectButtons[i].SetThumbnail(null);
 					continue;
 				}
 
-				Sprite thumbnail = index < selectedEnvironment.teleportThumbnails.Count
-					? selectedEnvironment.teleportThumbnails[index] : null;
-				if (thumbnail == null)
+				EnvironmentEntry entry = selectedCategory.entries[index];
+				objectButtons[i].SetThumbnail(GetThumbnail(entry));
+				if (entry == selectedEnvironment || !entry.availableOnThisPlatform)
 				{
-					thumbnail = modThumbnail;
+					Color tint = entry == selectedEnvironment
+						? new Color(0, 0.7f, 1, 0.3f) : new Color(0.4f, 0.4f, 0.4f, 0.6f);
+					objectButtons[i].SetOverlay(true, null, tint);
 				}
-				objectButtons[i].SetThumbnail(thumbnail);
 			}
 		}
 
@@ -208,13 +279,14 @@ namespace CollabXR.Environments
 
 		public void SetPage(int index)
 		{
-			int count = selectedEnvironment?.teleports?.Count ?? 0;
+			int count = selectedCategory?.entries.Count ?? 0;
 			int maxPageIndex = objectButtons.Length > 0 ? Mathf.Max(0, Mathf.CeilToInt(count / (float)objectButtons.Length) - 1) : 0;
 			pageIndex = Mathf.Clamp(index, 0, maxPageIndex);
 			pageCountText.SetText("Page " + (pageIndex + 1) + "/" + (maxPageIndex + 1));
 			pageBackButton.interactable = pageIndex != 0;
 			pageForwardButton.interactable = pageIndex != maxPageIndex;
-			SetButtons();
+			int firstIndex = pageIndex * objectButtons.Length;
+			SetSelectedEnvironment(count > 0 && objectButtons.Length > 0 ? selectedCategory.entries[firstIndex] : null);
 		}
 	}
 }
