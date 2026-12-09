@@ -495,9 +495,20 @@ namespace CollabXR.Objects
 			return null;
 		}
 
-		public void InitializePhysics()
+		/// <summary>
+		/// All collab objects spawn with a NetworkRigidbody.
+		/// This enables the physics if the asset was uploaded with physics enabled.
+		/// </summary>
+		/// <returns>True if physics was enabled, false otherwise</returns>
+		public bool InitializePhysics()
 		{
-			if (!TryGetComponent<Rigidbody>(out var rb))
+			if (!TryGetComponent<NetworkRigidbody3D>(out var networkRigidbody))
+			{
+				return false;
+			}
+
+			// If the object has no rigidbody, it is not intended to be a physics object and we disable the NetworkRigidbody.
+			if (!Data.prefab.TryGetComponent<Rigidbody>(out var rb))
 			{
 				Rigidbody misplaced = GetComponentInChildren<Rigidbody>(true);
 
@@ -506,25 +517,20 @@ namespace CollabXR.Objects
 					Debug.LogWarning($"[Physics] {name}: the Rigidbody on {misplaced.name} isn't networked, move it to the root.");
 				}
 
-				return;
+				// this component was not added to the original CollabObject container, so I am removing it here for consistency.
+				if (TryGetComponent<DespawnIfUnderThreshold>(out var despawn))
+				{
+					despawn.enabled = false;
+				}
+
+				networkRigidbody.RBIsKinematic = true;
+
+				return false;
 			}
 
-			NetworkRigidbody3D netRb = GetComponent<NetworkRigidbody3D>();
-			NetworkRigidbodyAdapter netRbAdapter = GetComponent<NetworkRigidbodyAdapter>();
-			DespawnIfUnderThreshold despawn = GetComponent<DespawnIfUnderThreshold>();
-
-			if (netRb != null)
-			{
-				netRb.enabled = true;
-			}
-			if (netRbAdapter != null)
-			{
-				netRbAdapter.enabled = true;
-			}
-			if (despawn != null)
-			{
-				despawn.enabled = true;
-			}
+			// If the object has a rigidbody, we enable the NetworkRigidbody and set its kinematic state to match the prefab's rigidbody.
+			networkRigidbody.RBIsKinematic = rb.isKinematic;
+			return !rb.isKinematic;
 		}
 	}
 }
