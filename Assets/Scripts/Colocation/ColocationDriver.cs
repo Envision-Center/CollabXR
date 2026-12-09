@@ -26,8 +26,6 @@ namespace CollabXR.Colocation
 		public static EventVariable<Guid> AnchorGuid = new();
 		public static EventVariable<bool> IsAnchored = new();
 		public static EventVariable<bool> CanShareAnchor = new();
-		public static EventVariable<bool> IsAnchoredViaVirtualCamera = new();
-		public static bool IsAnchoredViaCodeTempTodoRemoveThis = false;
 
 		public UnityEvent<bool> notBusy;
 
@@ -69,8 +67,6 @@ namespace CollabXR.Colocation
 		private OVRSpatialAnchor CreateNewCurrentAnchor(Vector3 pos, Quaternion rot)
 		{
 			DestroyCurrentAnchor();
-
-			IsAnchoredViaCodeTempTodoRemoveThis = false;
 
 			currentAnchorGameObject = Instantiate(anchorPrefab, pos, rot);
 			currentAnchor = currentAnchorGameObject.AddComponent<OVRSpatialAnchor>();
@@ -290,15 +286,7 @@ namespace CollabXR.Colocation
 
 		public override void Despawned(NetworkRunner runner, bool hasState)
 		{
-			IsAnchoredViaCodeTempTodoRemoveThis = false;
 			DestroyCurrentAnchor();
-		}
-
-		[Rpc(RpcSources.All, RpcTargets.All)]
-		public void RPC_TogglePassthrough(bool state)
-		{
-			Debug.Log("Received passthrough request: " + state.ToString());
-			PassthroughManager.PassthroughOn.Value = state;
 		}
 	}
 }

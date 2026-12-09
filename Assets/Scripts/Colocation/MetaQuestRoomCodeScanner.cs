@@ -63,7 +63,7 @@ namespace CollabXR.Colocation
 
 				Pose desiredPose = new(Vector3.zero, Quaternion.identity);
 				HardwareRig.Instance.TransformPlayspace(pose, desiredPose);
-				ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis = true;
+				SessionConfig.Instance.IsColocatedViaQR = true;
 
 				// connect to room
 				string roomCode = trackedCode.MarkerPayloadString;

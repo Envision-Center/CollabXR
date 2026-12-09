@@ -1,11 +1,12 @@
 using System;
+using CollabXR.Networking;
 using CollabXR.VR;
 using Fusion;
 using UnityEngine;
 
 namespace CollabXR.Colocation
 {
-	public class ColocationPassthroughVisibilityObject : NetworkBehaviour
+	public class AvatarColocationVisibilityToggle : NetworkBehaviour
 	{
 		[SerializeField]
 		private Networking.NetworkPlayer networkRig;
@@ -49,13 +50,10 @@ namespace CollabXR.Colocation
 		private void UpdateVisibility()
 		{
 			Guid currentAnchorGuid = ColocationDriver.Instance == null ? Guid.Empty : ColocationDriver.Instance.GetCurrentAnchorGuid();
-			bool colocatedLocally = networkRig.ColocatedAnchorUuid != Guid.Empty && networkRig.ColocatedAnchorUuid == currentAnchorGuid;
-			bool colocatedViaSameCode = ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis && networkRig.IsColocatedViaCode;
-			bool colocatedViaVirtualCamera = ColocationDriver.IsAnchoredViaVirtualCamera.Value && networkRig.IsColocatedViaCode; // todo: don't assume cameras and codes are always together
+			bool hideColocatedPlayers = NetworkPlayer.LocalPlayer.IsColocatedViaQR && networkRig.IsColocatedViaQR;
 
-			bool validColocationPassthrough = (colocatedLocally || colocatedViaSameCode || colocatedViaVirtualCamera) && PassthroughManager.PassthroughOn.Value;
+			bool validColocationPassthrough = (hideColocatedPlayers) && PassthroughManager.PassthroughOn.Value;
 			bool objectShouldBeVisible = !validColocationPassthrough;
-			Debug.Log($"passthrough debug: {validColocationPassthrough} {colocatedViaVirtualCamera} {networkRig.IsColocatedViaCode}");
 
 			foreach (GameObject g in objectsInvisibleInColocatedPassthrough)
 			{

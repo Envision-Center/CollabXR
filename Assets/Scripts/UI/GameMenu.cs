@@ -94,7 +94,7 @@ namespace CollabXR.UI
 
 		public void ActionForcePassthrough(bool b)
 		{
-			ColocationDriver.Instance.RPC_TogglePassthrough(b);
+			SessionManager.Instance.RPC_TogglePassthrough(b);
 		}
 
 		public void ActionMapRoom()

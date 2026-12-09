@@ -1,5 +1,6 @@
 using System;
 using CollabXR.Networking;
+using CollabXR.VR;
 using Fusion;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -29,6 +30,13 @@ namespace CollabXR
 				NetworkManager.Instance.DisconnectFromRoom();
 			else
 				SceneManager.LoadSceneAsync("Menu");
+		}
+
+		[Rpc(RpcSources.All, RpcTargets.All)]
+		public void RPC_TogglePassthrough(bool state)
+		{
+			Debug.Log("Received passthrough request: " + state.ToString());
+			PassthroughManager.PassthroughOn.Value = state;
 		}
 	}
 }

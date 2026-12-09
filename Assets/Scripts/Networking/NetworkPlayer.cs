@@ -77,7 +77,7 @@ namespace CollabXR.Networking
 
 		// TODO: make this its own event and use tag-specific index codes
 		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
-		public bool IsColocatedViaCode { get; set; }
+		public bool IsColocatedViaQR { get; set; }
 
 		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
 		public Guid ColocatedAnchorUuid { get; private set; }
@@ -143,7 +143,7 @@ namespace CollabXR.Networking
 
 				ColocationDriver.AnchorGuid.AddListenerAndCheck(SetColocatedAnchorUuid);
 				ColocationDriver.CanShareAnchor.AddListenerAndCheck(SetCanShareAnchor);
-				IsColocatedViaCode = ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis || ColocationDriver.IsAnchoredViaVirtualCamera.Value;
+				IsColocatedViaQR = SessionConfig.Instance.IsColocatedViaQR;
 			}
 
 			if (IsLocalNetworkRig)
