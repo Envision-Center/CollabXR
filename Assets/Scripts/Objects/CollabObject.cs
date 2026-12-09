@@ -9,6 +9,7 @@ using CollabXR.Objects.Linker.Sockets;
 using CollabXR.VR;
 using Cysharp.Threading.Tasks;
 using Fusion;
+using Fusion.Addons.Physics;
 using SaintsField.Playa;
 using UnityEngine;
 using UnityEngine.Events;
@@ -116,6 +117,7 @@ namespace CollabXR.Objects
 		{
 			base.Spawned();
 			InitializePrefab();
+			InitializePhysics();
 			DepthMask mask = GetComponentInChildren<DepthMask>();
 			if (mask != null)
 			{
@@ -491,6 +493,38 @@ namespace CollabXR.Objects
 				}
 			}
 			return null;
+		}
+
+		public void InitializePhysics()
+		{
+			if (!TryGetComponent<Rigidbody>(out var rb))
+			{
+				Rigidbody misplaced = GetComponentInChildren<Rigidbody>(true);
+
+				if (misplaced != null)
+				{
+					Debug.LogWarning($"[Physics] {name}: the Rigidbody on {misplaced.name} isn't networked, move it to the root.");
+				}
+
+				return;
+			}
+
+			NetworkRigidbody3D netRb = GetComponent<NetworkRigidbody3D>();
+			NetworkRigidbodyAdapter netRbAdapter = GetComponent<NetworkRigidbodyAdapter>();
+			DespawnIfUnderThreshold despawn = GetComponent<DespawnIfUnderThreshold>();
+
+			if (netRb != null)
+			{
+				netRb.enabled = true;
+			}
+			if (netRbAdapter != null)
+			{
+				netRbAdapter.enabled = true;
+			}
+			if (despawn != null)
+			{
+				despawn.enabled = true;
+			}
 		}
 	}
 }

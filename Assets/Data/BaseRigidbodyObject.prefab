@@ -122,7 +122,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1254412799563704998}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0a591d221a634417e9827eb58e17de84, type: 3}
   m_Name: 
@@ -145,7 +145,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1254412799563704998}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4e430db3a9c7184181e95b939599a9a, type: 3}
   m_Name: 
@@ -154,6 +154,8 @@ MonoBehaviour:
   contextPrefab: {fileID: 2483592490812912254, guid: 8b9c356819fbf192df95963ae80542bd, type: 3}
   _NetworkedIsHeld:
     _value: 0
+  _PropertiesInitialized:
+    _value: 0
 --- !u!114 &5718074607561668666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161,7 +163,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1254412799563704998}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a94a89e42c2fd74498299a8d33b7a6de, type: 3}
   m_Name: 
