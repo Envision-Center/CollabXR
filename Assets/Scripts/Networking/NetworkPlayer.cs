@@ -140,9 +140,6 @@ namespace CollabXR.Networking
 				Role = (NetworkPlayerRole)role.Value;
 
 				SetOculusUser(PlatformSetup.OculusUser);
-
-				ColocationDriver.AnchorGuid.AddListenerAndCheck(SetColocatedAnchorUuid);
-				ColocationDriver.CanShareAnchor.AddListenerAndCheck(SetCanShareAnchor);
 				IsColocatedViaQR = SessionConfig.Instance.IsColocatedViaQR;
 			}
 
@@ -158,12 +155,6 @@ namespace CollabXR.Networking
 			Debug.Log("Spawned new player.");
 			avatarRig.SetData(Avatar);
 			usernameTextDisplay.SetText(Name.Value);
-		}
-
-		public override void Despawned(NetworkRunner runner, bool hasState)
-		{
-			ColocationDriver.AnchorGuid.RemoveListener(SetColocatedAnchorUuid);
-			ColocationDriver.CanShareAnchor.RemoveListener(SetCanShareAnchor);
 		}
 
 		public void LocalUserUpdate()

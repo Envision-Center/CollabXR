@@ -26,8 +26,6 @@ namespace CollabXR.Colocation
 
 			PassthroughManager.PassthroughOn.AddListener(OnTogglePassthrough);
 			PassthroughManager.OcclusionMethod.AddListener(OnOcclusionMethodChange);
-			ColocationDriver.IsAnchored.AddListener(OnLocalColocate);
-			ColocationDriver.IsAnchoredViaVirtualCamera.AddListener(OnLocalColocate);
 			networkRig.OnColocated += OnLocalColocationChange;
 		}
 
@@ -35,7 +33,6 @@ namespace CollabXR.Colocation
 		{
 			PassthroughManager.PassthroughOn.RemoveListener(OnTogglePassthrough);
 			PassthroughManager.OcclusionMethod.RemoveListener(OnOcclusionMethodChange);
-			ColocationDriver.IsAnchored.RemoveListener(OnLocalColocate);
 			networkRig.OnColocated -= OnLocalColocationChange;
 		}
 
@@ -49,7 +46,6 @@ namespace CollabXR.Colocation
 
 		private void UpdateVisibility()
 		{
-			Guid currentAnchorGuid = ColocationDriver.Instance == null ? Guid.Empty : ColocationDriver.Instance.GetCurrentAnchorGuid();
 			bool hideColocatedPlayers = NetworkPlayer.LocalPlayer.IsColocatedViaQR && networkRig.IsColocatedViaQR;
 
 			bool validColocationPassthrough = (hideColocatedPlayers) && PassthroughManager.PassthroughOn.Value;
