@@ -1,6 +1,7 @@
 using CollabXR.Colocation;
 using CollabXR.Development;
 using CollabXR.Networking;
+using CollabXR.VR;
 using Fusion;
 using TMPro;
 using UnityEngine;
@@ -43,6 +44,7 @@ namespace CollabXR.UI
 			if (roomName.IsNullOrEmpty())
 				roomName = defaultRoom;
 
+			HardwareRig.Instance.EndColocation();
 			NetworkManager.Instance?.Connect(roomName);
 		}
 

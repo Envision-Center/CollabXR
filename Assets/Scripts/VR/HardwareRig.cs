@@ -1,4 +1,6 @@
 using System;
+using CollabXR.Colocation;
+using CollabXR.Networking;
 using Fusion;
 using UnityEngine;
 using UnityEngine.XR.Management;
@@ -16,7 +18,7 @@ namespace CollabXR.VR
 		private string toolLeft,
 			toolRight;
 
-		public GameObject anchorInstance;
+		public CollabSpatialAnchor anchorInstance;
 
 		private void Start()
 		{
@@ -60,7 +62,7 @@ namespace CollabXR.VR
 			root.RotateAround(actualHead.position, Vector3.up, a);
 		}
 
-		public void TransformPlayspace(Pose from, Pose to, bool createAnchor, bool enforceUp = true)
+		public void BeginColocation(Pose from, Pose to, bool createAnchor, bool enforceUp = true)
 		{
 			Matrix4x4 rigMat = Matrix4x4.TRS(root.position, root.rotation, Vector3.one);
 			Matrix4x4 anchorMat = Matrix4x4.TRS(from.position, from.rotation, Vector3.one);
@@ -86,28 +88,20 @@ namespace CollabXR.VR
 
 			if(createAnchor)
 			{
-				OVRSpatialAnchor existingAnchor = anchorInstance.GetComponent<OVRSpatialAnchor>();
-				if (existingAnchor != null)
-				{
-					Destroy(existingAnchor);
-				}
-				anchorInstance.transform.position = to.position;
-				anchorInstance.AddComponent<OVRSpatialAnchor>();
+				anchorInstance.CreateAnchor(to);
 			}
+			SessionConfig.Instance.IsColocatedViaQR = true;
+		}
+
+		public void EndColocation()
+		{
+			SessionConfig.Instance.IsColocatedViaQR = false;
+			anchorInstance.DestroyAnchor();
 		}
 
 		public void CalibratePlayspace()
 		{
-			OVRSpatialAnchor existingAnchor = anchorInstance.GetComponent<OVRSpatialAnchor>();
-			if (existingAnchor == null)
-			{
-				return;
-			}
-			Pose newPose = new Pose(existingAnchor.transform.position, existingAnchor.transform.rotation);
-			Pose desiredPose = new(Vector3.zero, Quaternion.identity);
-			float distance = Vector3.Distance(newPose.position, desiredPose.position);
-			Debug.Log($"Distance between poses = {distance}");
-			TransformPlayspace(newPose, desiredPose, false);
+			anchorInstance.Calibrate();
 		}
 	}
 

@@ -593,7 +593,7 @@ MonoBehaviour:
   actualHead: {fileID: 2348234368943009838}
   actualLeftHand: {fileID: 2348234368943092222}
   actualRightHand: {fileID: 2796161088755711083}
-  anchorInstance: {fileID: 6286177797921374698}
+  anchorInstance: {fileID: 9075223164922148012}
 --- !u!114 &2004716325854136371
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1107,11 +1107,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1400676041461638647, guid: 5bb4e5c23d4ace9419c32683d824624a, type: 3}
   m_PrefabInstance: {fileID: 4921535089255752734}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &6286177797921374698 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1400676041461638644, guid: 5bb4e5c23d4ace9419c32683d824624a, type: 3}
+--- !u!114 &9075223164922148012 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4160593181028716722, guid: 5bb4e5c23d4ace9419c32683d824624a, type: 3}
   m_PrefabInstance: {fileID: 4921535089255752734}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6320132f112d224eb04b1fd4238e06e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &7127143406570942623
 PrefabInstance:
   m_ObjectHideFlags: 0
