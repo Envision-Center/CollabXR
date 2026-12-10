@@ -111,7 +111,7 @@ namespace CollabXR.Colocation
 			Pose targetUnityPose = new Pose(currentAnchor.transform.position, currentAnchor.transform.rotation);
 			Pose originPose = new Pose(Vector3.zero, Quaternion.identity);
 
-			HardwareRig.Instance.TransformPlayspace(targetUnityPose, originPose);
+			HardwareRig.Instance.TransformPlayspace(targetUnityPose, originPose, false);
 
 			yield return new WaitForEndOfFrame();
 			Debug.Log("Anchor component created and initialized!");
@@ -259,7 +259,7 @@ namespace CollabXR.Colocation
 								Pose targetUnityPose = new Pose(currentAnchor.transform.position, currentAnchor.transform.rotation);
 								Pose originPose = new Pose(Vector3.zero, Quaternion.identity);
 
-								HardwareRig.Instance.TransformPlayspace(targetUnityPose, originPose);
+								HardwareRig.Instance.TransformPlayspace(targetUnityPose, originPose, false);
 
 								OnColocatedLocally();
 							}

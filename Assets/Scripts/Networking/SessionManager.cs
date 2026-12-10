@@ -38,5 +38,11 @@ namespace CollabXR
 			Debug.Log("Received passthrough request: " + state.ToString());
 			PassthroughManager.PassthroughOn.Value = state;
 		}
+
+		[Rpc(RpcSources.All, RpcTargets.All)]
+		public void RPC_ForceColocationCalibration()
+		{
+			HardwareRig.Instance.CalibratePlayspace();
+		}
 	}
 }

@@ -62,7 +62,7 @@ namespace CollabXR.Colocation
 				pose.rotation = Quaternion.LookRotation(flatForward, Vector3.up);
 
 				Pose desiredPose = new(Vector3.zero, Quaternion.identity);
-				HardwareRig.Instance.TransformPlayspace(pose, desiredPose);
+				HardwareRig.Instance.TransformPlayspace(pose, desiredPose, true);
 				SessionConfig.Instance.IsColocatedViaQR = true;
 
 				// connect to room
