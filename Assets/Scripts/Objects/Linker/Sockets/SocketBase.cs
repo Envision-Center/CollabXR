@@ -126,12 +126,20 @@ namespace CollabXR.Objects.Linker.Sockets
 
 		protected virtual Color GetSocketColor()
 		{
-			return LinkerConfig.Instance.colorConsumer;
+			return LinkerConfig.Instance.colors[0];
+		}
+
+		protected virtual Texture2D GetSocketIcon()
+		{
+			return LinkerConfig.Instance.providerIcon[0];
 		}
 
 		protected void UpdateSocketColor()
 		{
-			icon.GetComponent<MeshRenderer>().material.SetColor("_Tint", GetSocketColor());
+			Material sharedMaterial = icon.GetComponent<MeshRenderer>().material;
+			sharedMaterial.SetColor("_Tint", GetSocketColor());
+			sharedMaterial.SetTexture("_Image", GetSocketIcon());
+
 			var sparksMain = sparks.main;
 			sparksMain.startColor = GetSocketColor();
 		}
