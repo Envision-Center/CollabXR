@@ -147,7 +147,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   display: {fileID: 7470360539951175700}
-  driftThreshold: 0
+  driftThreshold: 0.2
   anchorVisual: {fileID: 9221581576010190146}
 --- !u!114 &4334369956986679982
 MonoBehaviour:
