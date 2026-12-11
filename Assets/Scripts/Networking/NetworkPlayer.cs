@@ -75,25 +75,14 @@ namespace CollabXR.Networking
 		[Networked]
 		public string RuntimePlatform { get; set; }
 
-		// TODO: make this its own event and use tag-specific index codes
-		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
+		[Networked, OnChangedRender(nameof(ColocatedStatusChange))]
 		public bool IsColocatedViaQR { get; set; }
 
-		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
-		public Guid ColocatedAnchorUuid { get; private set; }
+		public event Action OnColocated = delegate { };
 
-		private void SetColocatedAnchorUuid(Guid anchorGuid) => ColocatedAnchorUuid = anchorGuid;
-
-		[Networked]
-		public NetworkBool CanShareAnchor { get; private set; } = false;
-
-		private void SetCanShareAnchor(bool b) => CanShareAnchor = b;
-
-		public event Action<Guid> OnColocated = delegate { };
-
-		public void ColocatedAnchorUuidChange()
+		public void ColocatedStatusChange()
 		{
-			OnColocated.Invoke(ColocatedAnchorUuid);
+			OnColocated.Invoke();
 		}
 
 		public void AvatarChange()
