@@ -40,16 +40,15 @@ namespace CollabXR.Colocation
 
 		private void OnOcclusionMethodChange(OcclusionMethods method) => UpdateVisibility();
 
-		private void OnLocalColocate(bool colocated) => UpdateVisibility();
-
 		private void OnLocalColocationChange() => UpdateVisibility();
 
 		private void UpdateVisibility()
 		{
-			bool hideColocatedPlayers = NetworkPlayer.LocalPlayer.IsColocatedViaQR && networkRig.IsColocatedViaQR;
+			bool hideColocatedPlayers = SessionConfig.Instance.IsColocatedViaQR && networkRig.IsColocatedViaQR;
 
 			bool validColocationPassthrough = (hideColocatedPlayers) && PassthroughManager.PassthroughOn.Value;
 			bool objectShouldBeVisible = !validColocationPassthrough;
+			Debug.Log($"Update vis: {gameObject.name} {NetworkPlayer.LocalPlayer.IsColocatedViaQR} and {networkRig.IsColocatedViaQR}");
 
 			foreach (GameObject g in objectsInvisibleInColocatedPassthrough)
 			{

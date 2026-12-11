@@ -11,6 +11,8 @@ namespace CollabXR.Colocation
 		[SerializeField] private float driftThreshold;
 		[SerializeField] private GameObject anchorVisual;
 
+		private OVRSpatialAnchor existingAnchor;
+
 		public void Update()
 		{
 			if (SessionConfig.Instance.IsColocatedViaQR)
@@ -20,13 +22,18 @@ namespace CollabXR.Colocation
 				{
 					Calibrate();
 				}
-				display.text = $"Drift: {drift.ToString("F2")}m";
+				display.text = $"Drift: {drift.ToString("F2")}m\n";
+				if(existingAnchor != null)
+				{
+					display.text += $"Localized={existingAnchor.Localized}";
+					display.text += $"Tracked={existingAnchor.IsTracked}";
+				}
 			}
 		}
 
 		public void DestroyAnchor()
 		{
-			OVRSpatialAnchor existingAnchor = GetComponent<OVRSpatialAnchor>();
+			existingAnchor = GetComponent<OVRSpatialAnchor>();
 			if (existingAnchor != null)
 			{
 				Destroy(existingAnchor);
@@ -44,7 +51,7 @@ namespace CollabXR.Colocation
 
 		public void Calibrate()
 		{
-			OVRSpatialAnchor existingAnchor = GetComponent<OVRSpatialAnchor>();
+			existingAnchor = GetComponent<OVRSpatialAnchor>();
 			if (existingAnchor == null)
 			{
 				return;
