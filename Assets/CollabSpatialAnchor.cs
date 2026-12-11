@@ -36,7 +36,7 @@ namespace CollabXR.Colocation
 			existingAnchor = GetComponent<OVRSpatialAnchor>();
 			if (existingAnchor != null)
 			{
-				Destroy(existingAnchor);
+				DestroyImmediate(existingAnchor);
 			}
 			anchorVisual.SetActive(false);
 		}
