@@ -75,25 +75,14 @@ namespace CollabXR.Networking
 		[Networked]
 		public string RuntimePlatform { get; set; }
 
-		// TODO: make this its own event and use tag-specific index codes
-		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
-		public bool IsColocatedViaCode { get; set; }
+		[Networked, OnChangedRender(nameof(ColocatedStatusChange))]
+		public bool IsColocatedViaQR { get; set; }
 
-		[Networked, OnChangedRender(nameof(ColocatedAnchorUuidChange))]
-		public Guid ColocatedAnchorUuid { get; private set; }
+		public event Action OnColocated = delegate { };
 
-		private void SetColocatedAnchorUuid(Guid anchorGuid) => ColocatedAnchorUuid = anchorGuid;
-
-		[Networked]
-		public NetworkBool CanShareAnchor { get; private set; } = false;
-
-		private void SetCanShareAnchor(bool b) => CanShareAnchor = b;
-
-		public event Action<Guid> OnColocated = delegate { };
-
-		public void ColocatedAnchorUuidChange()
+		public void ColocatedStatusChange()
 		{
-			OnColocated.Invoke(ColocatedAnchorUuid);
+			OnColocated.Invoke();
 		}
 
 		public void AvatarChange()
@@ -140,10 +129,7 @@ namespace CollabXR.Networking
 				Role = (NetworkPlayerRole)role.Value;
 
 				SetOculusUser(PlatformSetup.OculusUser);
-
-				ColocationDriver.AnchorGuid.AddListenerAndCheck(SetColocatedAnchorUuid);
-				ColocationDriver.CanShareAnchor.AddListenerAndCheck(SetCanShareAnchor);
-				IsColocatedViaCode = ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis || ColocationDriver.IsAnchoredViaVirtualCamera.Value;
+				IsColocatedViaQR = SessionConfig.Instance.IsColocatedViaQR;
 			}
 
 			if (IsLocalNetworkRig)
@@ -158,12 +144,6 @@ namespace CollabXR.Networking
 			Debug.Log("Spawned new player.");
 			avatarRig.SetData(Avatar);
 			usernameTextDisplay.SetText(Name.Value);
-		}
-
-		public override void Despawned(NetworkRunner runner, bool hasState)
-		{
-			ColocationDriver.AnchorGuid.RemoveListener(SetColocatedAnchorUuid);
-			ColocationDriver.CanShareAnchor.RemoveListener(SetCanShareAnchor);
 		}
 
 		public void LocalUserUpdate()

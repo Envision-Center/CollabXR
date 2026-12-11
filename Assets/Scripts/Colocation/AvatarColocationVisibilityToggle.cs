@@ -1,11 +1,12 @@
 using System;
+using CollabXR.Networking;
 using CollabXR.VR;
 using Fusion;
 using UnityEngine;
 
 namespace CollabXR.Colocation
 {
-	public class ColocationPassthroughVisibilityObject : NetworkBehaviour
+	public class AvatarColocationVisibilityToggle : NetworkBehaviour
 	{
 		[SerializeField]
 		private Networking.NetworkPlayer networkRig;
@@ -25,8 +26,6 @@ namespace CollabXR.Colocation
 
 			PassthroughManager.PassthroughOn.AddListener(OnTogglePassthrough);
 			PassthroughManager.OcclusionMethod.AddListener(OnOcclusionMethodChange);
-			ColocationDriver.IsAnchored.AddListener(OnLocalColocate);
-			ColocationDriver.IsAnchoredViaVirtualCamera.AddListener(OnLocalColocate);
 			networkRig.OnColocated += OnLocalColocationChange;
 		}
 
@@ -34,7 +33,6 @@ namespace CollabXR.Colocation
 		{
 			PassthroughManager.PassthroughOn.RemoveListener(OnTogglePassthrough);
 			PassthroughManager.OcclusionMethod.RemoveListener(OnOcclusionMethodChange);
-			ColocationDriver.IsAnchored.RemoveListener(OnLocalColocate);
 			networkRig.OnColocated -= OnLocalColocationChange;
 		}
 
@@ -42,20 +40,14 @@ namespace CollabXR.Colocation
 
 		private void OnOcclusionMethodChange(OcclusionMethods method) => UpdateVisibility();
 
-		private void OnLocalColocate(bool colocated) => UpdateVisibility();
-
-		private void OnLocalColocationChange(Guid anchorUuid) => UpdateVisibility();
+		private void OnLocalColocationChange() => UpdateVisibility();
 
 		private void UpdateVisibility()
 		{
-			Guid currentAnchorGuid = ColocationDriver.Instance == null ? Guid.Empty : ColocationDriver.Instance.GetCurrentAnchorGuid();
-			bool colocatedLocally = networkRig.ColocatedAnchorUuid != Guid.Empty && networkRig.ColocatedAnchorUuid == currentAnchorGuid;
-			bool colocatedViaSameCode = ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis && networkRig.IsColocatedViaCode;
-			bool colocatedViaVirtualCamera = ColocationDriver.IsAnchoredViaVirtualCamera.Value && networkRig.IsColocatedViaCode; // todo: don't assume cameras and codes are always together
+			bool hideColocatedPlayers = SessionConfig.Instance.IsColocatedViaQR && networkRig.IsColocatedViaQR;
 
-			bool validColocationPassthrough = (colocatedLocally || colocatedViaSameCode || colocatedViaVirtualCamera) && PassthroughManager.PassthroughOn.Value;
+			bool validColocationPassthrough = (hideColocatedPlayers) && PassthroughManager.PassthroughOn.Value;
 			bool objectShouldBeVisible = !validColocationPassthrough;
-			Debug.Log($"passthrough debug: {validColocationPassthrough} {colocatedViaVirtualCamera} {networkRig.IsColocatedViaCode}");
 
 			foreach (GameObject g in objectsInvisibleInColocatedPassthrough)
 			{
