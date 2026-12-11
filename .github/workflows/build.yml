@@ -139,7 +139,7 @@ jobs:
           secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           region: ${{ secrets.S3_REGION }}
           bucket: ${{ secrets.S3_BUCKET }}
-          filepath: ${{ steps.build.outputs.filepath }}
+          filepath: ${{ steps.build.outputs.OUTPUT_PATH }}
           filename: ${{ matrix.upload-name }}
 
       - name: Notify

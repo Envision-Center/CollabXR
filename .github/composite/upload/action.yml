@@ -63,7 +63,7 @@ runs:
         shell: bash
         run: |
           # Locate the file we want to upload
-          FILEPATH=${{inputs.filepath}}
+          FILEPATH=${{ inputs.filepath }}
           cd $(dirname $FILEPATH)
           # If it's a directory, we need to zip it first
           if [ -d "$FILEPATH" ]; then FILENAME="${FILEPATH##*/}.zip" && zip -9 -r ${FILENAME} "${FILEPATH##*/}"; else FILENAME="${FILEPATH##*/}"; fi
