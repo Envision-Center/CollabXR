@@ -22,17 +22,17 @@ jobs:
         include:
           - name: "windows"
             platform: [self-hosted, macOS, ARM64]
-            unity-build-profile: "WindowsDesktop"
+            unity-build-profile: "Assets/Settings/BuildProfiles/WindowsDesktop.asset"
             output-binary: CollabXR.exe
             upload-name: CollabXR-Windows.zip
           - name: "quest3"
             platform: [self-hosted, macOS, ARM64]
-            unity-build-profile: "QuestRelease"
+            unity-build-profile: "Assets/Settings/BuildProfiles/QuestRelease.asset"
             output-binary: CollabXR.apk
             upload-name: CollabXR-Quest.apk
           # - name: "macos"
           #   platform: [self-hosted, macOS, ARM64]
-          #   unity-build-profile: "MacOSDesktop"
+          #   unity-build-profile: "Assets/Settings/BuildProfiles/MacOSDesktop.asset"
           #   output-binary: CollabXR.App
 
     runs-on: ${{ matrix.platform }}
