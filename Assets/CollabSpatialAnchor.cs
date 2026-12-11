@@ -25,7 +25,7 @@ namespace CollabXR.Colocation
 				display.text = $"Drift: {drift.ToString("F2")}m\n";
 				if(existingAnchor != null)
 				{
-					display.text += $"Localized={existingAnchor.Localized}";
+					display.text += $"Localized={existingAnchor.Localized}\n";
 					display.text += $"Tracked={existingAnchor.IsTracked}";
 				}
 			}
