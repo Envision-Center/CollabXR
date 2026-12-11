@@ -45,7 +45,7 @@ namespace CollabXR.Colocation
 		{
 			DestroyAnchor();
 			transform.position = pose.position;
-			gameObject.AddComponent<OVRSpatialAnchor>();
+			existingAnchor = gameObject.AddComponent<OVRSpatialAnchor>();
 			anchorVisual.SetActive(true);
 		}
 

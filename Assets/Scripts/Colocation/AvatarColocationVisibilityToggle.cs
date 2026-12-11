@@ -48,7 +48,6 @@ namespace CollabXR.Colocation
 
 			bool validColocationPassthrough = (hideColocatedPlayers) && PassthroughManager.PassthroughOn.Value;
 			bool objectShouldBeVisible = !validColocationPassthrough;
-			Debug.Log($"Update vis: {gameObject.name} {NetworkPlayer.LocalPlayer.IsColocatedViaQR} and {networkRig.IsColocatedViaQR}");
 
 			foreach (GameObject g in objectsInvisibleInColocatedPassthrough)
 			{
