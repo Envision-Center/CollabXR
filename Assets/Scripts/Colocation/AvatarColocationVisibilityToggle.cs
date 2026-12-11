@@ -42,7 +42,7 @@ namespace CollabXR.Colocation
 
 		private void OnLocalColocate(bool colocated) => UpdateVisibility();
 
-		private void OnLocalColocationChange(Guid anchorUuid) => UpdateVisibility();
+		private void OnLocalColocationChange() => UpdateVisibility();
 
 		private void UpdateVisibility()
 		{
