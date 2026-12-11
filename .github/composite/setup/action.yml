@@ -2,11 +2,8 @@ name: "CollabXR Setup"
 description: "Performs initial CollabXR setup for use in other pipelines"
 
 inputs:
-  unity-hub:
-    description: "The path to the Unity Hub executable"
-    required: true
   unity-version:
-    description: "What version of Unity Engine to install."
+    description: "Installed version of Unity Engine."
     required: true
   keystore:
     description: "Encoded keystore for code signing. Set to null for no keystore"
@@ -30,6 +27,14 @@ runs:
   using: composite
 
   steps:
+    # https://github.com/Unity-Technologies/setup-unity-cli
+    - name: Install Unity CLI
+      uses: Unity-Technologies/setup-unity-cli@v1
+
+    - name: Install Unity Editor
+      shell: bash
+      run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono mac-mono android --child-modules || echo "Unity already installed"
+
     - name: Get Collab Keystore
       if: ${{ inputs.keystore != null }}
       shell: bash
@@ -39,22 +44,14 @@ runs:
       shell: bash
       run: cp -r ~/Photon ${{ inputs.photon-install-path }}
 
-    - name: Install Unity Editor
-      shell: bash
-      run: ${{ inputs.unity-hub }} -- --headless install --version ${{ inputs.unity-version }} || echo "Unity already installed"
-
-    - name: Install Unity Editor Modules
-      shell: bash
-      run: ${{ inputs.unity-hub }} -- --headless install-modules --version ${{ inputs.unity-version }} --module windows-mono mac-mono android --childModules || echo "Unity modules already installed"
-
     - name: Get Unity Editor Executable Paths for MacOS
       # if: ${{ runner.os == 'macOS' }}
       id: get-unity-path
       shell: bash
       run: |
-        export UNITY_PATH="$(${{ inputs.unity-hub }} -- --headless install-path)/${{ inputs.unity-version }}/Unity.app/Contents/MacOS/Unity"
+        export UNITY_PATH="$(unity install-path)/${{ inputs.unity-version }}/Unity.app/Contents/MacOS/Unity"
         echo "UNITY_PATH=${UNITY_PATH}" >> "$GITHUB_OUTPUT"
-        export ANDROID_SDKMANAGER_PATH="$(${{ inputs.unity-hub }} -- --headless install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
+        export ANDROID_SDKMANAGER_PATH="$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
         echo "ANDROID_SDKMANAGER_PATH=${ANDROID_SDKMANAGER_PATH}" >> "$GITHUB_OUTPUT"
 
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#detecting-the-operating-system

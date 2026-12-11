@@ -15,35 +15,36 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: "."
     strategy:
       fail-fast: false
       matrix:
         include:
-          #   - name: "windows" # For developer testing
-          #     platform: [self-hosted, Windows, X64]
-          #     unity-hub-path: "C:/Program\\ Files/Unity\\ Hub/Unity\\ Hub.exe"
-          #     unity-build-profile: "Assets/Settings/Build Profiles/WindowsDesktop.asset"
-          #     output-binary: Collab.exe
           - name: "windows"
             platform: [self-hosted, macOS, ARM64]
-            unity-hub-path: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
             unity-build-profile: "Assets/Settings/BuildProfiles/WindowsDesktop.asset"
             output-binary: CollabXR.exe
             upload-name: CollabXR-Windows.zip
           - name: "quest3"
             platform: [self-hosted, macOS, ARM64]
-            unity-hub-path: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
             unity-build-profile: "Assets/Settings/BuildProfiles/QuestRelease.asset"
             output-binary: CollabXR.apk
             upload-name: CollabXR-Quest.apk
           # - name: "macos"
           #   platform: [self-hosted, macOS, ARM64]
-          #   unity-hub-path: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
           #   unity-build-profile: "Assets/Settings/BuildProfiles/MacOSDesktop.asset"
           #   output-binary: CollabXR.App
 
     runs-on: ${{ matrix.platform }}
     environment: ${{ github.event.inputs.environment }}
+    env:
+      # Report failures as GitHub Actions annotations, so a red step says what
+      # went wrong in the run summary instead of only inside the log.
+      UNITY_FORMAT: github
+      # Presence-checked by the CLI's global --non-interactive mirror, and
+      # value-checked ("1") by the first-run consent gate. "1" satisfies both.
+      UNITY_NON_INTERACTIVE: "1"
+      UNITY_ENGINE_VERSION: 6000.0.68f1
 
     steps:
       - name: Authenticate Envision Actions
@@ -81,20 +82,53 @@ jobs:
         id: setup
         uses: ./.github/composite/setup
         with:
-          unity-hub: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
-          unity-version: ${{ vars.UNITY_VERSION }}
+          unity-version: ${{ env.UNITY_ENGINE_VERSION }}
           keystore: ${{ secrets.COLLAB_KEYSTORE }}
           token: ${{ secrets.ACCESS_TOKEN }}
           photon-install-path: $GITHUB_WORKSPACE/Assets
 
-      - name: Build CollabXR
+      # Fails in seconds if the machine cannot finish the run at all -- no
+      # activatable license, Editor not installed, disk too small, Unity
+      # services unreachable -- instead of tens of minutes into a build.
+      # Exit 6 is definitive; exit 7 means a required service was unreachable
+      # and is worth retrying.
+      - name: Preflight
+        env:
+          UNITY_SERVICE_ACCOUNT_ID: ${{ secrets.UNITY_SERVICE_ACCOUNT_ID }}
+          UNITY_SERVICE_ACCOUNT_SECRET: ${{ secrets.UNITY_SERVICE_ACCOUNT_SECRET }}
+          UNITY_LICENSING_SERVER_API_KEY: ${{ secrets.UNITY_LICENSING_SERVER_API_KEY }}
+        run: unity doctor --ci
+
+      - name: Build CollabXR Executable
         id: build
-        uses: ./.github/composite/build
-        with:
-          unity: ${{ steps.setup.outputs.unity }}
-          build-profile: ${{ matrix.unity-build-profile }}
-          keystore-password: ${{ secrets.COLLAB_KEYSTORE_PASSWORD }}
-          output-name: ${{ matrix.output-binary }}
+        shell: bash
+        run: |
+          # Ensure a build output directory exists
+          OUTPUT_DIRECTORY=${{ github.workspace }}/Build
+          mkdir -p $OUTPUT_DIRECTORY
+
+          # Figure out where the heck we're outputing this
+          OUTPUT_PATH=$OUTPUT_DIRECTORY/${{ matrix.output-binary }}
+          echo "OUTPUT_PATH=$OUTPUT_PATH" >> $GITHUB_OUTPUT
+
+          # Change our reported output path to the build directory if this is an executable
+          case $OUTPUT_PATH in *.exe) echo "OUTPUT_PATH=$OUTPUT_DIRECTORY" >> $GITHUB_OUTPUT; esac
+
+          # Build the Unity project with the original output path
+          COLLAB_KEYSTORE_PASSWORD=${{ secrets.COLLAB_KEYSTORE_PASSWORD }} unity build --profile "${{ matrix.unity-build-profile }}" --output "${OUTPUT_PATH}" --timeout 1200
+
+      - name: List Build Outputs
+        id: list
+        shell: bash
+        run: |
+          ls ${{ github.workspace }}/Build/
+
+      - name: Strip Debug Info
+        id: strip-debug
+        continue-on-error: true
+        shell: bash
+        run: |
+          rm -rf ${{ github.workspace }}/Build/CollabXR_BurstDebugInformation_DoNotShip
 
       # Configure AWS
       - name: Upload Artifact
@@ -113,6 +147,6 @@ jobs:
         # if: ${{ secrets.EC_WEBHOOK != null }}
         shell: bash
         # env: # Find a commit message or something to provide extra details
-          # MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || github.event.pull_request.title || github.sha }}
+        # MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || github.event.pull_request.title || github.sha }}
         run: |
           curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** ${{ matrix.name }} (${{ steps.upload.outputs.file-size || '(no file)' }} KB): ${{ steps.upload.outputs.artifact-url || '(no url provided)' }}\"}" ${{ secrets.EC_WEBHOOK }}
