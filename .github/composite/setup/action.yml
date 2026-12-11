@@ -32,6 +32,7 @@ runs:
       uses: Unity-Technologies/setup-unity-cli@v1
 
     - name: Install Unity Editor
+      shell: bash
       run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono mac-mono android --child-modules || echo "Unity already installed"
 
     - name: Get Collab Keystore
