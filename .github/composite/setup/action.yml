@@ -26,13 +26,6 @@ outputs:
 runs:
   using: composite
 
-  env:
-    # Report failures as GitHub Actions annotations, so a red step says what
-    # went wrong in the run summary instead of only inside the log.
-    UNITY_FORMAT: github
-    # Ensure CLI does not halt pipeline for input prompts
-    UNITY_NON_INTERACTIVE: "1"
-
   steps:
     # https://github.com/Unity-Technologies/setup-unity-cli
     - name: Install Unity CLI
