@@ -26,11 +26,19 @@ outputs:
 runs:
   using: composite
 
+  env:
+    # Report failures as GitHub Actions annotations, so a red step says what
+    # went wrong in the run summary instead of only inside the log.
+    UNITY_FORMAT: github
+    # Ensure CLI does not halt pipeline for input prompts
+    UNITY_NON_INTERACTIVE: "1"
+
   steps:
     # https://github.com/Unity-Technologies/setup-unity-cli
     - name: Install Unity CLI
       uses: Unity-Technologies/setup-unity-cli@v1
 
+    # Note that --accept-eula argument should automatically accept the Android SDK EULA
     - name: Install Unity Editor
       shell: bash
       run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono mac-mono android --child-modules || echo "Unity already installed"
@@ -44,15 +52,15 @@ runs:
       shell: bash
       run: cp -r ~/Photon ${{ inputs.photon-install-path }}
 
-    - name: Get Unity Editor Executable Paths for MacOS
-      # if: ${{ runner.os == 'macOS' }}
-      id: get-unity-path
-      shell: bash
-      run: |
-        export UNITY_PATH="$(unity install-path)/${{ inputs.unity-version }}/Unity.app/Contents/MacOS/Unity"
-        echo "UNITY_PATH=${UNITY_PATH}" >> "$GITHUB_OUTPUT"
-        export ANDROID_SDKMANAGER_PATH="$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
-        echo "ANDROID_SDKMANAGER_PATH=${ANDROID_SDKMANAGER_PATH}" >> "$GITHUB_OUTPUT"
+    # - name: Get Unity Editor Executable Paths for MacOS
+    #   # if: ${{ runner.os == 'macOS' }}
+    #   id: get-unity-path
+    #   shell: bash
+    #   run: |
+    #     export UNITY_PATH="$(unity install-path)/${{ inputs.unity-version }}/Unity.app/Contents/MacOS/Unity"
+    #     echo "UNITY_PATH=${UNITY_PATH}" >> "$GITHUB_OUTPUT"
+    #     export ANDROID_SDKMANAGER_PATH="$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
+    #     echo "ANDROID_SDKMANAGER_PATH=${ANDROID_SDKMANAGER_PATH}" >> "$GITHUB_OUTPUT"
 
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#detecting-the-operating-system
     # - name: Get Unity Editor Executable Paths for Windows
@@ -70,8 +78,8 @@ runs:
     #   run: |
     #     echo "Platform not yet supported."
 
-    - name: Accept Android SDK Licenses
-      continue-on-error: true
-      shell: bash
-      run: |
-        yes | "${{ steps.get-unity-path.outputs.ANDROID_SDKMANAGER_PATH }}" --licenses
+    # - name: Accept Android SDK Licenses
+    #   continue-on-error: true
+    #   shell: bash
+    #   run: |
+    #     yes | "${{ steps.get-unity-path.outputs.ANDROID_SDKMANAGER_PATH }}" --licenses

@@ -41,9 +41,9 @@ jobs:
       # Report failures as GitHub Actions annotations, so a red step says what
       # went wrong in the run summary instead of only inside the log.
       UNITY_FORMAT: github
-      # Presence-checked by the CLI's global --non-interactive mirror, and
-      # value-checked ("1") by the first-run consent gate. "1" satisfies both.
+      # Ensure CLI does not halt pipeline for input prompts
       UNITY_NON_INTERACTIVE: "1"
+      # Engine version we're building with
       UNITY_ENGINE_VERSION: 6000.0.68f1
 
     steps:
@@ -87,11 +87,7 @@ jobs:
           token: ${{ secrets.ACCESS_TOKEN }}
           photon-install-path: $GITHUB_WORKSPACE/Assets
 
-      # Fails in seconds if the machine cannot finish the run at all -- no
-      # activatable license, Editor not installed, disk too small, Unity
-      # services unreachable -- instead of tens of minutes into a build.
-      # Exit 6 is definitive; exit 7 means a required service was unreachable
-      # and is worth retrying.
+      # Quickly validate Unity license, editor install, disk space before building
       - name: Preflight
         env:
           UNITY_SERVICE_ACCOUNT_ID: ${{ secrets.UNITY_SERVICE_ACCOUNT_ID }}
