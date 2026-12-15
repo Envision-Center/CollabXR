@@ -34,6 +34,8 @@ namespace CollabXR.Colocation
 				List<MRUKTrackable> allTracked = new();
 				MRUKTrackable trackedCode = null;
 
+				Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
+
 				while (trackedCode == null)
 				{
 					if (!isScanning)
@@ -45,8 +47,24 @@ namespace CollabXR.Colocation
 					{
 						if (trackable.TrackableType == OVRAnchor.TrackableType.QRCode)
 						{
-							trackedCode = trackable;
-							break;
+							Transform codeTransform = trackable.transform;
+							if (!sampledTrackables.ContainsKey(trackable))
+							{
+								TrackablePreview newPreview = HardwareRig.Instance.GenerateTrackablePreview(codeTransform);
+								sampledTrackables.Add(trackable, newPreview);
+							}
+
+							TrackablePreview preview = sampledTrackables[trackable];
+							preview.Sample(new Pose(codeTransform.position, codeTransform.rotation), trackable.PlaneRect.Value);
+							if (preview.sampledPoses.Count > 50)
+							{
+								trackedCode = trackable;
+								foreach(KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
+								{
+									GameObject.Destroy(sampledPreview.Value.gameObject);
+								}
+								break;
+							}
 						}
 					}
 				}
@@ -69,7 +87,7 @@ namespace CollabXR.Colocation
 				if (roomCode == null)
 					throw new Exception("QR code does not contain text usable as a room code!");
 				if (!NetworkManager.Runner.IsConnectedToServer)
-					NetworkManager.Instance.Connect(roomCode);
+					NetworkManager.Instance.Connect("ecdevroom");
 			}
 			finally
 			{

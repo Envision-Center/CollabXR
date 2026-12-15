@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CollabXR.Colocation;
 using CollabXR.Networking;
 using Fusion;
@@ -19,6 +20,9 @@ namespace CollabXR.VR
 			toolRight;
 
 		public CollabSpatialAnchor anchorInstance;
+		public TrackablePreview anchorPreviewPrefab;
+
+		public List<GameObject> anchorPreviews;
 
 		private void Start()
 		{
@@ -102,6 +106,11 @@ namespace CollabXR.VR
 		public void CalibratePlayspace()
 		{
 			anchorInstance.Calibrate();
+		}
+
+		public TrackablePreview GenerateTrackablePreview(Transform t)
+		{
+			return Instantiate(anchorPreviewPrefab, t.position, t.rotation);
 		}
 	}
 

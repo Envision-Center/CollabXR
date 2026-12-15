@@ -594,6 +594,8 @@ MonoBehaviour:
   actualLeftHand: {fileID: 2348234368943092222}
   actualRightHand: {fileID: 2796161088755711083}
   anchorInstance: {fileID: 9075223164922148012}
+  anchorPreviewPrefab: {fileID: 8431830933361922663, guid: 984d81b356e4f7648bdb215ae132846e, type: 3}
+  anchorPreviews: []
 --- !u!114 &2004716325854136371
 MonoBehaviour:
   m_ObjectHideFlags: 0
