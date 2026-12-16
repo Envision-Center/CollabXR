@@ -11,7 +11,7 @@ namespace CollabXR.Colocation
 		static RoomCodeScanner()
 		{
 #if UNITY_EDITOR
-			scanner = new DefaultRoomScanner();
+			scanner = new MetaQuestRoomCodeScanner();
 #elif META_QUEST
 			scanner = new MetaQuestRoomCodeScanner();
 #else

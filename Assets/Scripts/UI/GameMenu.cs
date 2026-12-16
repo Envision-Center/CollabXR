@@ -48,10 +48,15 @@ namespace CollabXR.UI
 
 		public void ActionDisconnect()
 		{
+			HardwareRig.Instance.EndColocation();
 			if (NetworkManager.Instance != null)
+			{
 				NetworkManager.Instance.DisconnectFromRoom();
+			}
 			else
+			{
 				SceneManager.LoadSceneAsync("Menu");
+			}
 		}
 
 		public void ActionResetRoom()
@@ -94,7 +99,7 @@ namespace CollabXR.UI
 
 		public void ActionForcePassthrough(bool b)
 		{
-			ColocationDriver.Instance.RPC_TogglePassthrough(b);
+			SessionManager.Instance.RPC_TogglePassthrough(b);
 		}
 
 		public void ActionMapRoom()
@@ -107,24 +112,9 @@ namespace CollabXR.UI
 			FindObjectOfType<OVRSceneManager>()?.LoadSceneModel();
 		}
 
-		public void ActionUseAnchorTool(XRNode node)
+		public void ActionForceCalibration()
 		{
-			ActionSetPassthrough(true);
-
-			bool rightClicked = node == XRNode.RightHand;
-
-			var calibratorTools = FindObjectsOfType<ColocationCalibrator>(true);
-
-			foreach (var calibratorTool in calibratorTools)
-			{
-				if (calibratorTool.GetRigHandRef().Hand.Value.isRight == rightClicked)
-				{
-					calibratorTool.gameObject.SetActive(true);
-					return;
-				}
-			}
-
-			gameObject.SetActive(false);
+			SessionManager.Instance.RPC_ForceColocationCalibration();
 		}
 
 		public void SubscribeToPermissionToggles()
