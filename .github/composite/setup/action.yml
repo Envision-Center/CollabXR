@@ -60,11 +60,12 @@ runs:
       if: ${{ runner.os == 'macOS' }}
       continue-on-error: true
       shell: bash
-      # Enter into Android SDK directory
-      # Since the SDK version can change between Unity versions, just accept license on all versions
+      # Since the SDK version can change between Unity versions,
+      #   just accept license on all versions for this Unity install
+      # The `[ -d "$sdkVersion" ]` flag gets around a MacOS quirk that includes
+      #   key, value, and path arguments by ensuring we're only accessing directories
       run: |
-        cd "$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/"
-        for sdkVersion in ./*/; do $(yes | ${sdkVersion}/bin/sdkmanager --licenses ); done
+        for sdkVersion in $(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/*/; do [ -d "$sdkVersion" ] && yes | ${sdkVersion}/bin/sdkmanager --licenses; done
 
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#detecting-the-operating-system
     # - name: Get Unity Editor Executable Paths for Windows
