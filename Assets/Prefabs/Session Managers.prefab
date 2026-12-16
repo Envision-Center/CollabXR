@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 4751589601139195325}
   - component: {fileID: -2275556675511394417}
-  - component: {fileID: 3760246838732966319}
   - component: {fileID: 829486900845073321}
   - component: {fileID: 9143345021331857506}
   - component: {fileID: 2471588215414095640}
@@ -49,22 +48,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96fd71c7d3b0f2e46a4af0af6b35cdb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &3760246838732966319
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3356762758879714509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 686e699e5575e35428febc7fa9f24d80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  anchorPrefab: {fileID: 1400676041461638644, guid: 5bb4e5c23d4ace9419c32683d824624a, type: 3}
-  notBusy:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &829486900845073321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,6 +72,7 @@ MonoBehaviour:
   OnEnvironmentLoadComplete:
     m_PersistentCalls:
       m_Calls: []
+  currentEnvInstance: {fileID: 0}
 --- !u!114 &9143345021331857506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -201,7 +185,6 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: -2275556675511394417}
-  - {fileID: 3760246838732966319}
   - {fileID: 829486900845073321}
   - {fileID: 9143345021331857506}
   ForceRemoteRenderTimeframe: 0

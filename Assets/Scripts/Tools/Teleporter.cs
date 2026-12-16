@@ -1,4 +1,5 @@
 using CollabXR.Colocation;
+using CollabXR.Networking;
 using CollabXR.VR;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ namespace CollabXR.Tools
 
 		public void Teleport(Vector3 point)
 		{
-			if (!isActiveAndEnabled || !CanTeleport || ColocationDriver.IsAnchored.Value)
+			if (!isActiveAndEnabled || !CanTeleport || SessionConfig.Instance.IsColocatedViaQR)
 				return;
 
 			if (isActiveAndEnabled)
@@ -24,7 +25,7 @@ namespace CollabXR.Tools
 
 		public void Turn(float a)
 		{
-			if (!isActiveAndEnabled || ColocationDriver.IsAnchored.Value)
+			if (!isActiveAndEnabled || SessionConfig.Instance.IsColocatedViaQR)
 				return;
 
 			HardwareRig.Instance.RotatePersonBy(a);

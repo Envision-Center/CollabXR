@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using CollabXR.Colocation;
+using CollabXR.Networking;
 using Fusion;
 using UnityEngine;
 using UnityEngine.XR.Management;
@@ -15,6 +18,11 @@ namespace CollabXR.VR
 
 		private string toolLeft,
 			toolRight;
+
+		public CollabSpatialAnchor anchorInstance;
+		public TrackablePreview anchorPreviewPrefab;
+
+		public List<GameObject> anchorPreviews;
 
 		private void Start()
 		{
@@ -58,7 +66,7 @@ namespace CollabXR.VR
 			root.RotateAround(actualHead.position, Vector3.up, a);
 		}
 
-		public void TransformPlayspace(Pose from, Pose to, bool enforceUp = true)
+		public void BeginColocation(Pose from, Pose to, bool createAnchor, bool enforceUp = true)
 		{
 			Matrix4x4 rigMat = Matrix4x4.TRS(root.position, root.rotation, Vector3.one);
 			Matrix4x4 anchorMat = Matrix4x4.TRS(from.position, from.rotation, Vector3.one);
@@ -81,6 +89,28 @@ namespace CollabXR.VR
 			Vector3 targetRigPos = relativeToDesired.GetPosition();
 
 			root.SetPositionAndRotation(targetRigPos, relativeToDesired.rotation);
+
+			if(createAnchor)
+			{
+				anchorInstance.CreateAnchor(to);
+			}
+			SessionConfig.Instance.IsColocatedViaQR = true;
+		}
+
+		public void EndColocation()
+		{
+			SessionConfig.Instance.IsColocatedViaQR = false;
+			anchorInstance.DestroyAnchor();
+		}
+
+		public void CalibratePlayspace()
+		{
+			anchorInstance.Calibrate();
+		}
+
+		public TrackablePreview GenerateTrackablePreview(Transform t)
+		{
+			return Instantiate(anchorPreviewPrefab, t.position, t.rotation);
 		}
 	}
 
