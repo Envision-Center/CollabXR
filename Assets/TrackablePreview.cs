@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CollabXR.Colocation;
 using UnityEngine;
 
 namespace CollabXR
@@ -6,12 +7,27 @@ namespace CollabXR
     public class TrackablePreview : MonoBehaviour
     {
 		public List<Pose> sampledPoses;
+		public List<SpriteRenderer> sprites;
+		private Pose lastPose;
 		public void Sample(Pose p, Rect size)
 		{
-			sampledPoses.Add(p);
-			transform.position = p.position;
-			transform.rotation = p.rotation;
+			// check if the pose is slightly different to make sure it's a new sample (disabled in editor)
+			#if !UNITY_EDITOR
+			if (p.position == lastPose.position)
+			{
+				return;
+			}
+			#endif
+			lastPose = p;
+			sampledPoses.Add(lastPose);
+			transform.position = lastPose.position;
+			transform.rotation = lastPose.rotation;
 			transform.localScale = new Vector3(size.x*2, size.y*2, 1);
+
+			foreach (SpriteRenderer sprite in sprites)
+			{
+				sprite.color = Color.Lerp(Color.red, Color.green, (float) sampledPoses.Count / (float) MetaQuestRoomCodeScanner.sampleGoal);
+			}
 		}
 
 		public Vector3 GetCorrectedAveragePosition()

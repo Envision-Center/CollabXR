@@ -13,7 +13,9 @@ namespace CollabXR.Colocation
 
 		public event Action<bool> Toggled = delegate { };
 
-		private int sampleGoal = 50; // amount of QR code samples to gather
+		public const int sampleGoal = 6; // amount of QR code samples to gather. magic number determined by vibes
+
+		Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
 
 		// todo stop after returning
 
@@ -37,8 +39,6 @@ namespace CollabXR.Colocation
 				MRUKTrackable trackedCode = null;
 				Transform t = null;
 
-				Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
-
 				while (trackedCode == null)
 				{
 					if (!isScanning)
@@ -59,17 +59,13 @@ namespace CollabXR.Colocation
 
 							TrackablePreview preview = sampledTrackables[trackable];
 							preview.Sample(new Pose(codeTransform.position, codeTransform.rotation), trackable.PlaneRect.Value);
-							//if (preview.sampledPoses.Count >= sampleGoal)
-							//{
-							//	trackedCode = trackable;
-							//	t = trackedCode.transform;
-							//	t.position = preview.GetCorrectedAveragePosition();
-							//	foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
-							//	{
-							//		GameObject.Destroy(sampledPreview.Value.gameObject);
-							//	}
-							//	break;
-							//}
+							if (preview.sampledPoses.Count >= sampleGoal)
+							{
+								trackedCode = trackable;
+								t = trackedCode.transform;
+								t.position = preview.GetCorrectedAveragePosition();
+								break;
+							}
 						}
 					}
 				}
@@ -106,6 +102,12 @@ namespace CollabXR.Colocation
 			isScanning = false;
 			EnableQRTracking(false);
 			Toggled.Invoke(false);
+
+			foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
+			{
+				GameObject.Destroy(sampledPreview.Value.gameObject);
+			}
+			sampledTrackables.Clear();
 		}
 
 		private static void EnableQRTracking(bool b)
