@@ -47,6 +47,7 @@ namespace CollabXR
 				}
 			}
 			correctedAvg /= samplesCounted;
+			Debug.Log($"TrackablePreview calculated corrected average = {correctedAvg}, stdev = {stdeviation}, samples counted = {samplesCounted}/{sampledPoses.Count}");
 			return correctedAvg;
 		}
     }
