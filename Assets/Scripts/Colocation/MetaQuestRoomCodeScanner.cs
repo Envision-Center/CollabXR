@@ -15,9 +15,7 @@ namespace CollabXR.Colocation
 
 		public const int sampleGoal = 10; // amount of QR code samples to gather. magic number determined by vibes
 
-		Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
-
-		// todo stop after returning
+		Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // trackable : associated preview square
 
 		public async void Scan()
 		{
