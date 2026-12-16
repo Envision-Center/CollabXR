@@ -13,7 +13,7 @@ namespace CollabXR.Colocation
 
 		public event Action<bool> Toggled = delegate { };
 
-		public const int sampleGoal = 6; // amount of QR code samples to gather. magic number determined by vibes
+		public const int sampleGoal = 10; // amount of QR code samples to gather. magic number determined by vibes
 
 		Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
 
