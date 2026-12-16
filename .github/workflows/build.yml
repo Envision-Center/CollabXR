@@ -44,7 +44,7 @@ jobs:
       # Ensure CLI does not halt pipeline for input prompts
       UNITY_NON_INTERACTIVE: "1"
       # Engine version we're building with
-      UNITY_ENGINE_VERSION: 6000.0.68f1
+      UNITY_ENGINE_VERSION: 6000.3.30f1
 
     steps:
       - name: Authenticate Envision Actions
