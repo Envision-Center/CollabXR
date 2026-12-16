@@ -48,10 +48,15 @@ namespace CollabXR.UI
 
 		public void ActionDisconnect()
 		{
+			HardwareRig.Instance.EndColocation();
 			if (NetworkManager.Instance != null)
+			{
 				NetworkManager.Instance.DisconnectFromRoom();
+			}
 			else
+			{
 				SceneManager.LoadSceneAsync("Menu");
+			}
 		}
 
 		public void ActionResetRoom()
