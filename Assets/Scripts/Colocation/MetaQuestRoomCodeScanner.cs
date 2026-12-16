@@ -59,17 +59,17 @@ namespace CollabXR.Colocation
 
 							TrackablePreview preview = sampledTrackables[trackable];
 							preview.Sample(new Pose(codeTransform.position, codeTransform.rotation), trackable.PlaneRect.Value);
-							if (preview.sampledPoses.Count >= sampleGoal)
-							{
-								trackedCode = trackable;
-								t = trackedCode.transform;
-								t.position = preview.GetCorrectedAveragePosition();
-								foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
-								{
-									GameObject.Destroy(sampledPreview.Value.gameObject);
-								}
-								break;
-							}
+							//if (preview.sampledPoses.Count >= sampleGoal)
+							//{
+							//	trackedCode = trackable;
+							//	t = trackedCode.transform;
+							//	t.position = preview.GetCorrectedAveragePosition();
+							//	foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
+							//	{
+							//		GameObject.Destroy(sampledPreview.Value.gameObject);
+							//	}
+							//	break;
+							//}
 						}
 					}
 				}
