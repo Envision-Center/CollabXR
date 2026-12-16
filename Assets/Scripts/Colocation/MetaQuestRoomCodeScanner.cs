@@ -87,7 +87,7 @@ namespace CollabXR.Colocation
 				if (roomCode == null)
 					throw new Exception("QR code does not contain text usable as a room code!");
 				if (!NetworkManager.Runner.IsConnectedToServer)
-					NetworkManager.Instance.Connect("ecdevroom");
+					NetworkManager.Instance.Connect(roomCode);
 			}
 			finally
 			{
