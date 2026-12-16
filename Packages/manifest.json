@@ -6,9 +6,9 @@
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.meta.xr.depthapi": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi",
     "com.meta.xr.depthapi.urp": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi.urp",
-    "com.meta.xr.mrutilitykit": "205.0.0",
-    "com.meta.xr.sdk.core": "205.0.0",
-    "com.meta.xr.sdk.platform": "205.0.0",
+    "com.meta.xr.mrutilitykit": "210.0.0",
+    "com.meta.xr.sdk.core": "210.0.0",
+    "com.meta.xr.sdk.platform": "210.0.0",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.assetbundlebrowser": "https://github.com/Unity-Technologies/AssetBundles-Browser.git",
     "com.unity.collections": "2.7.1",
@@ -20,6 +20,7 @@
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.nuget.mono-cecil": "1.11.6",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.pipeline": "1.1.0",
     "com.unity.recorder": "5.1.7",
     "com.unity.render-pipelines.universal": "17.3.0",
     "com.unity.splines": "2.9.1",
@@ -28,8 +29,8 @@
     "com.unity.visualeffectgraph": "17.3.0",
     "com.unity.xr.hands": "1.7.3",
     "com.unity.xr.interaction.toolkit": "3.3.2",
-    "com.unity.xr.meta-openxr": "2.5.1",
-    "com.unity.xr.openxr": "1.16.1",
+    "com.unity.xr.meta-openxr": "2.7.0",
+    "com.unity.xr.openxr": "1.18.1",
     "today.comes.saintsfield": "https://github.com/TylerTemp/SaintsField.git",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
@@ -64,8 +65,7 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.unity.pipeline": "1.0.0"
+    "com.unity.modules.xr": "1.0.0"
   },
   "scopedRegistries": [
     {
