@@ -13,6 +13,8 @@ namespace CollabXR.Colocation
 
 		public event Action<bool> Toggled = delegate { };
 
+		private int sampleGoal = 50; // amount of QR code samples to gather
+
 		// todo stop after returning
 
 		public async void Scan()
@@ -33,6 +35,7 @@ namespace CollabXR.Colocation
 
 				List<MRUKTrackable> allTracked = new();
 				MRUKTrackable trackedCode = null;
+				Transform t = null;
 
 				Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // payload string : number of samples
 
@@ -56,10 +59,12 @@ namespace CollabXR.Colocation
 
 							TrackablePreview preview = sampledTrackables[trackable];
 							preview.Sample(new Pose(codeTransform.position, codeTransform.rotation), trackable.PlaneRect.Value);
-							if (preview.sampledPoses.Count > 50)
+							if (preview.sampledPoses.Count >= sampleGoal)
 							{
 								trackedCode = trackable;
-								foreach(KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
+								t = trackedCode.transform;
+								t.position = preview.GetCorrectedAveragePosition();
+								foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
 								{
 									GameObject.Destroy(sampledPreview.Value.gameObject);
 								}
@@ -70,7 +75,6 @@ namespace CollabXR.Colocation
 				}
 
 				// align headset
-				Transform t = trackedCode.transform;
 				Pose pose = new(t.position, t.rotation);
 				Vector3 flatForward = pose.forward;
 				if (Mathf.Abs(flatForward.y) > 0.5f)
