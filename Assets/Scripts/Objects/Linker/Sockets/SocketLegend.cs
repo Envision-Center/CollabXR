@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace CollabXR.Objects.Linker.Sockets
 {
 	[CreateAssetMenu(fileName = "SocketLegend", menuName = "CollabXR/Sockets/Legend")]
-	public class SocketLegend : SocketBase
+	public class SocketLegend : SocketConsumer
 	{
 		[Header("Objects")]
 		public TextMeshProUGUI title;
@@ -36,8 +36,8 @@ namespace CollabXR.Objects.Linker.Sockets
 
 		protected override void Awake()
 		{
+			dataType = SocketBehavior.ScriptableObject;
 			base.Awake();
-			flow = SocketFlowDirection.Consumer;
 		}
 
 		public override bool CanConnect(SocketBase otherSocket)
