@@ -122,7 +122,13 @@ namespace CollabXR.VR
 				// Toggle boundary visibility
 				// https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@2.6/manual/features/boundary-visibility.html
 				BoundaryVisibilityFeature boundaryVisibility = OpenXRSettings.Instance.GetFeature<BoundaryVisibilityFeature>();
-				XrBoundaryVisibility visibilityState = renderPassthrough ? XrBoundaryVisibility.VisibilitySuppressed : XrBoundaryVisibility.VisibilityNotSuppressed;
+
+				// We could toggle boundaries for when we're in VR or not...
+				//XrBoundaryVisibility visibilityState = renderPassthrough ? XrBoundaryVisibility.VisibilitySuppressed : XrBoundaryVisibility.VisibilityNotSuppressed;
+
+				// But we may just want to force boundaries to always be off for now
+				// TODO: make a setting that determines whether boundary visibility is suppressed in VR or not
+				XrBoundaryVisibility visibilityState = XrBoundaryVisibility.VisibilitySuppressed;
 
 				var result = boundaryVisibility.TryRequestBoundaryVisibility(visibilityState);
 				if ((int)result == BoundaryVisibilityFeature.XR_BOUNDARY_VISIBILITY_SUPPRESSION_NOT_ALLOWED_META)
