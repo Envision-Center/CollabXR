@@ -93,10 +93,24 @@ MonoBehaviour:
   prefabConnection: {fileID: 8540615792202761560, guid: 55db2f296a09abd4c96a352048dc5114, type: 3}
   prefabSocket: {fileID: 8375237250280443756, guid: f3249388a88866041aa8120ab60bf312, type: 3}
   prefabSocketSparksConnection: {fileID: 4552678034998545901, guid: 1fdb773d7e362e6499b413ae38a17ee0, type: 3}
-  colorProvider: {r: 1, g: 0, b: 0.85257244, a: 0.5686275}
-  colorConsumer: {r: 0.8113208, g: 0.8113208, b: 0.8113208, a: 1}
-  colorBehavior:
-  - {r: 0.7207546, g: 0.53950197, b: 0.03127795, a: 1}
-  - {r: 0.30447128, g: 0.43387106, b: 0.5622641, a: 1}
-  - {r: 0.28393728, g: 0.7132075, b: 0.3504589, a: 1}
-  - {r: 0.7056604, g: 0.2915842, b: 0.2915842, a: 1}
+  colors:
+  - {r: 0.690566, g: 0.49073675, b: 0, a: 1}
+  - {r: 0.30588236, g: 0.43529412, b: 0.56078434, a: 1}
+  - {r: 0.28235295, g: 0.7137255, b: 0.34901962, a: 1}
+  - {r: 0.7058824, g: 0.2901961, b: 0.2901961, a: 1}
+  - {r: 0.4188679, g: 0.4188679, b: 0.4188679, a: 1}
+  - {r: 0.690566, g: 0.22280525, b: 0.63333315, a: 1}
+  providerIcon:
+  - {fileID: 2800000, guid: a7d7dff8d9ea2ca4a964877653128613, type: 3}
+  - {fileID: 2800000, guid: a7d7dff8d9ea2ca4a964877653128613, type: 3}
+  - {fileID: 2800000, guid: a0d75d500dd2d7c4fbfa8b8fdb58bc4c, type: 3}
+  - {fileID: 2800000, guid: 4ba74bd9bd0dd9542b13405a0ba35942, type: 3}
+  - {fileID: 2800000, guid: a7d7dff8d9ea2ca4a964877653128613, type: 3}
+  - {fileID: 2800000, guid: a7d7dff8d9ea2ca4a964877653128613, type: 3}
+  consumerIcon:
+  - {fileID: 2800000, guid: 2fbb12b10d031e042bbc2c89f930e763, type: 3}
+  - {fileID: 2800000, guid: 2fbb12b10d031e042bbc2c89f930e763, type: 3}
+  - {fileID: 2800000, guid: 65f033038caa5d44c94aff434d441b0d, type: 3}
+  - {fileID: 2800000, guid: 8a6f7eee1dd1b1541b5f0702501de9e9, type: 3}
+  - {fileID: 2800000, guid: 2fbb12b10d031e042bbc2c89f930e763, type: 3}
+  - {fileID: 2800000, guid: 2fbb12b10d031e042bbc2c89f930e763, type: 3}

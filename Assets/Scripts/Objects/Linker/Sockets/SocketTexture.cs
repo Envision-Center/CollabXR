@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CollabXR.Objects.Linker.Sockets
 {
 	[CreateAssetMenu(fileName = "SocketTexture", menuName = "CollabXR/Sockets/Texture")]
-	public class SocketTexture : SocketBase
+	public class SocketTexture : SocketConsumer
 	{
 		[Header("Material")]
 		[SerializeField, Tooltip("Base material to use for the actual screen portion of the object.")]
@@ -29,8 +29,8 @@ namespace CollabXR.Objects.Linker.Sockets
 
 		protected override void Awake()
 		{
+			dataType = SocketBehavior.Texture;
 			base.Awake();
-			flow = SocketFlowDirection.Consumer; // Ensure that this is a data consumer
 
 			// Preload the material
 			instancedMaterial = Instantiate(screenMaterial);

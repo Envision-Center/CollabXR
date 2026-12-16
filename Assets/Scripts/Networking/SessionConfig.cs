@@ -46,6 +46,8 @@ namespace CollabXR.Networking
 		private LoadingPopup popupPrefab;
 		private LoadingPopup popup;
 
+		public bool IsColocatedViaQR;
+
 		protected override void Awake()
 		{
 			base.Awake();

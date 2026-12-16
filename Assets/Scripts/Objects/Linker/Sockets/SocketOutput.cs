@@ -61,9 +61,18 @@ namespace CollabXR.Objects.Linker.Sockets
 		{
 			if (annotation != null)
 			{
-				return LinkerConfig.Instance.colorBehavior[(int)annotation.behavior];
+				return LinkerConfig.Instance.colors[(int)annotation.behavior];
 			}
-			return LinkerConfig.Instance.colorProvider;
+			return base.GetSocketColor();
+		}
+
+		protected override Texture2D GetSocketIcon()
+		{
+			if (annotation != null)
+			{
+				return LinkerConfig.Instance.providerIcon[(int)annotation.behavior];
+			}
+			return base.GetSocketIcon();
 		}
 
 		/// <summary>

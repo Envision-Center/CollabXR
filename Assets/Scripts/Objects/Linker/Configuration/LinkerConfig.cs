@@ -17,10 +17,15 @@ namespace CollabXR.Objects.Linker
 		public GameObject prefabSocket;
 		public GameObject prefabSocketSparksConnection;
 
-		[Header("Colors")]
-		public Color colorProvider;
-		public Color colorConsumer;
-		public List<Color> colorBehavior;
+		[Header("Display")]
+		[Tooltip("Background color to use for socket icons.")]
+		public List<Color> colors;
+
+		[Tooltip("Icon to use for data providers.")]
+		public List<Texture2D> providerIcon;
+
+		[Tooltip("Icon to use for data consumers.")]
+		public List<Texture2D> consumerIcon;
 
 		// Start is called once before the first execution of Update after the MonoBehaviour is created
 		void Start() { }

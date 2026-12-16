@@ -50,7 +50,7 @@ namespace CollabXR.Desktop
 		{
 			hasWarped = !hasWarped;
 			cameraModel.SetActive(!hasWarped);
-			ColocationDriver.IsAnchoredViaVirtualCamera.Value = hasWarped;
+			SessionConfig.Instance.IsColocatedViaQR = hasWarped;
 		}
 
 		public void UpdateIntrinsics()

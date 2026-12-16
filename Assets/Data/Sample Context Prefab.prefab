@@ -77,6 +77,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6631c0bb8ce58164bbff3f244ce91e39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  menuIcon: {fileID: 0}
 --- !u!1001 &4686114675252468414
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -161,6 +162,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Automatic colocation calibration
       objectReference: {fileID: 0}
+    - target: {fileID: 7791982789653119895, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7791982789653119895, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 8894437037659612038, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
       propertyPath: m_Color.b
       value: 0.8509804
@@ -172,33 +181,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2429458345724798529, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 788194629384916196}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
 --- !u!224 &113950169504064703 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4655799985555226113, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
   m_PrefabInstance: {fileID: 4686114675252468414}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &6971368840607563007 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2429458345724798529, guid: 399483c82fb7d734fbbae373bf978f03, type: 3}
-  m_PrefabInstance: {fileID: 4686114675252468414}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &788194629384916196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6971368840607563007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96b399593a11e3e42ab3c95e149d70e4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &5038002189551326117
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -212,6 +201,10 @@ PrefabInstance:
       value: If you're using the app with other people in the same physical space,
         Colocation calibrates your positions and lets you work together in augmented
         reality
+      objectReference: {fileID: 0}
+    - target: {fileID: 293779407124199140, guid: 70ad8bb3a956ac64d879e04326d44acf, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 3629647343166171198, guid: 70ad8bb3a956ac64d879e04326d44acf, type: 3}
       propertyPath: m_Pivot.x
