@@ -33,8 +33,9 @@ runs:
 
     # Note that --accept-eula argument should automatically accept the Android SDK EULA
     - name: Install Unity Editor
+      continue-on-error: true
       shell: bash
-      run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono mac-mono android --child-modules || echo "Unity already installed"
+      run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono android --child-modules
 
     - name: Get Collab Keystore
       if: ${{ inputs.keystore != null }}
@@ -55,6 +56,16 @@ runs:
     #     export ANDROID_SDKMANAGER_PATH="$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
     #     echo "ANDROID_SDKMANAGER_PATH=${ANDROID_SDKMANAGER_PATH}" >> "$GITHUB_OUTPUT"
 
+    - name: Accept Android SDK Licenses
+      if: ${{ runner.os == 'macOS' }}
+      continue-on-error: true
+      shell: bash
+      # Enter into Android SDK directory
+      # Since the SDK version can change between Unity versions, just accept license on all versions
+      run: |
+        cd "$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/"
+        for sdkVersion in ./*/; do $(yes | ${sdkVersion}/bin/sdkmanager --licenses ); done
+
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#detecting-the-operating-system
     # - name: Get Unity Editor Executable Paths for Windows
     #   if: ${{ runner.os == 'Windows' }}
@@ -63,16 +74,3 @@ runs:
     #   run: |
     #     echo "UNITY_PATH=\"C:/Program Files/Unity/Hub/Editor/${{ inputs.unity-version }}/Editor/Unity.exe\"" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
     #     echo "ANDROID_SDKMANAGER_PATH=\"C:/Program Files/Unity/Hub/Editor/${{ inputs.unity-version }}/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager.bat\"" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-
-    # - name: Get Unity Editor Executable Paths for Linux
-    #   if: ${{ runner.os == 'Linux' }}
-    #   id: get-unity-path
-    #   shell: bash
-    #   run: |
-    #     echo "Platform not yet supported."
-
-    # - name: Accept Android SDK Licenses
-    #   continue-on-error: true
-    #   shell: bash
-    #   run: |
-    #     yes | "${{ steps.get-unity-path.outputs.ANDROID_SDKMANAGER_PATH }}" --licenses
