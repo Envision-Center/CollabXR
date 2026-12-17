@@ -13,7 +13,9 @@ namespace CollabXR.Colocation
 
 		public event Action<bool> Toggled = delegate { };
 
-		// todo stop after returning
+		public const int sampleGoal = 10; // amount of QR code samples to gather. magic number determined by vibes
+
+		Dictionary<MRUKTrackable, TrackablePreview> sampledTrackables = new Dictionary<MRUKTrackable, TrackablePreview>(); // trackable : associated preview square
 
 		public async void Scan()
 		{
@@ -33,6 +35,7 @@ namespace CollabXR.Colocation
 
 				List<MRUKTrackable> allTracked = new();
 				MRUKTrackable trackedCode = null;
+				Transform t = null;
 
 				while (trackedCode == null)
 				{
@@ -45,14 +48,27 @@ namespace CollabXR.Colocation
 					{
 						if (trackable.TrackableType == OVRAnchor.TrackableType.QRCode)
 						{
-							trackedCode = trackable;
-							break;
+							Transform codeTransform = trackable.transform;
+							if (!sampledTrackables.ContainsKey(trackable))
+							{
+								TrackablePreview newPreview = HardwareRig.Instance.GenerateTrackablePreview(codeTransform);
+								sampledTrackables.Add(trackable, newPreview);
+							}
+
+							TrackablePreview preview = sampledTrackables[trackable];
+							preview.Sample(new Pose(codeTransform.position, codeTransform.rotation), trackable.PlaneRect.Value);
+							if (preview.sampledPoses.Count >= sampleGoal)
+							{
+								trackedCode = trackable;
+								t = trackedCode.transform;
+								t.position = preview.GetCorrectedAveragePosition();
+								break;
+							}
 						}
 					}
 				}
 
 				// align headset
-				Transform t = trackedCode.transform;
 				Pose pose = new(t.position, t.rotation);
 				Vector3 flatForward = pose.forward;
 				if (Mathf.Abs(flatForward.y) > 0.5f)
@@ -62,8 +78,7 @@ namespace CollabXR.Colocation
 				pose.rotation = Quaternion.LookRotation(flatForward, Vector3.up);
 
 				Pose desiredPose = new(Vector3.zero, Quaternion.identity);
-				HardwareRig.Instance.TransformPlayspace(pose, desiredPose);
-				ColocationDriver.IsAnchoredViaCodeTempTodoRemoveThis = true;
+				HardwareRig.Instance.BeginColocation(pose, desiredPose, true);
 
 				// connect to room
 				string roomCode = trackedCode.MarkerPayloadString;
@@ -85,6 +100,12 @@ namespace CollabXR.Colocation
 			isScanning = false;
 			EnableQRTracking(false);
 			Toggled.Invoke(false);
+
+			foreach (KeyValuePair<MRUKTrackable, TrackablePreview> sampledPreview in sampledTrackables)
+			{
+				GameObject.Destroy(sampledPreview.Value.gameObject);
+			}
+			sampledTrackables.Clear();
 		}
 
 		private static void EnableQRTracking(bool b)
