@@ -9,6 +9,7 @@ using CollabXR.Objects.Linker.Sockets;
 using CollabXR.VR;
 using Cysharp.Threading.Tasks;
 using Fusion;
+using Fusion.Addons.Physics;
 using SaintsField.Playa;
 using UnityEngine;
 using UnityEngine.Events;
@@ -116,6 +117,7 @@ namespace CollabXR.Objects
 		{
 			base.Spawned();
 			InitializePrefab();
+			InitializePhysics();
 			DepthMask mask = GetComponentInChildren<DepthMask>();
 			if (mask != null)
 			{
@@ -491,6 +493,44 @@ namespace CollabXR.Objects
 				}
 			}
 			return null;
+		}
+
+		/// <summary>
+		/// All collab objects spawn with a NetworkRigidbody.
+		/// This enables the physics if the asset was uploaded with physics enabled.
+		/// </summary>
+		/// <returns>True if physics was enabled, false otherwise</returns>
+		public bool InitializePhysics()
+		{
+			if (!TryGetComponent<NetworkRigidbody3D>(out var networkRigidbody))
+			{
+				return false;
+			}
+
+			// If the object has no rigidbody, it is not intended to be a physics object and we disable the NetworkRigidbody.
+			if (!Data.prefab.TryGetComponent<Rigidbody>(out var rb))
+			{
+				Rigidbody misplaced = GetComponentInChildren<Rigidbody>(true);
+
+				if (misplaced != null)
+				{
+					Debug.LogWarning($"[Physics] {name}: the Rigidbody on {misplaced.name} isn't networked, move it to the root.");
+				}
+
+				// this component was not added to the original CollabObject container, so I am removing it here for consistency.
+				if (TryGetComponent<DespawnIfUnderThreshold>(out var despawn))
+				{
+					despawn.enabled = false;
+				}
+
+				networkRigidbody.RBIsKinematic = true;
+
+				return false;
+			}
+
+			// If the object has a rigidbody, we enable the NetworkRigidbody and set its kinematic state to match the prefab's rigidbody.
+			networkRigidbody.RBIsKinematic = rb.isKinematic;
+			return !rb.isKinematic;
 		}
 	}
 }

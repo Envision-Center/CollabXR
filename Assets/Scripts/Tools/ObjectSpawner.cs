@@ -215,17 +215,7 @@ namespace CollabXR.Tools
 			AssetReference<GameObject> preloadedPrefab = null;
 			GameObject objectToSpawn = data.prefab;
 
-			if (data.isSimpleModel)
-			{
-				// Mods have to be loaded here so we know whether they need a physics container before spawning
-				if (data.prefab == null)
-				{
-					preloadedPrefab = await TryPreloadMod(data);
-				}
-
-				GameObject source = preloadedPrefab != null ? preloadedPrefab.Value : data.prefab;
-				objectToSpawn = GetContainerFor(source);
-			}
+			objectToSpawn = rigidbodyModelContainer;
 
 			// The session may have ended while the mod was loading
 			if (NetworkManager.Runner == null || !NetworkManager.Runner.IsRunning)
