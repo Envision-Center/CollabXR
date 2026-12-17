@@ -91,5 +91,11 @@ Assets/Photon/Fusion/*
 Assets/Samples/
 Assets/Samples.meta
 
+# Ignore Unity Pipeline files for local editing
+Assets/Resources/DevAgentSettings.asset
+Assets/Resources/DevAgentSettings.asset.meta
+
+# Ignore
+
 # Ignore test results
 results.xml
