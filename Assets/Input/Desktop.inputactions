@@ -1,4 +1,5 @@
 {
+    "version": 1,
     "name": "Desktop",
     "maps": [
         {
@@ -832,6 +833,54 @@
                     "processors": "",
                     "groups": "XR",
                     "action": "TrackedDeviceOrientation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "XR",
+            "id": "ebe9be23-2340-417f-82ba-5323414c26e5",
+            "actions": [
+                {
+                    "name": "LeftHandHaptics",
+                    "type": "PassThrough",
+                    "id": "8f606bf3-63f7-4fcd-b9ba-38bb78e31c9d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "RightHandHaptics",
+                    "type": "PassThrough",
+                    "id": "4fe91fb4-a3bd-4f85-a550-8be166fbf9d5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "ebb272fa-f4d3-4f28-a49d-94c887b2ba3c",
+                    "path": "<XRController>{LeftHand}/{Haptic}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";XR",
+                    "action": "LeftHandHaptics",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c428e8c4-2b8d-4fd1-9804-83af34b4a255",
+                    "path": "<XRController>{RightHand}/{Haptic}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";XR",
+                    "action": "RightHandHaptics",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

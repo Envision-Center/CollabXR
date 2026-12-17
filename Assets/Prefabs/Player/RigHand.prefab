@@ -48,9 +48,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1aea04948054bb149b6e6182c108086b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OnHitUI:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &2713523340855258215
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -504,7 +501,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startOffset: {x: 0, y: 0, z: 0.05}
   subscribeToRaycasterOnStart: 1
-  subscribeToInteractionDriverOnStart: 0
+  subscribeToToolChangeOnStart: 1
 --- !u!210 &2597580864708468233
 SortingGroup:
   m_ObjectHideFlags: 0
@@ -575,6 +572,7 @@ GameObject:
   - component: {fileID: 3603412472715304542}
   - component: {fileID: 1600478786519317754}
   - component: {fileID: 8398361616774825419}
+  - component: {fileID: 3993028647796701786}
   m_Layer: 0
   m_Name: RigHand
   m_TagString: Untagged
@@ -664,6 +662,32 @@ MonoBehaviour:
   otherHand: {fileID: 0}
   raycastOrigin: {fileID: 0}
   raycastPoint: {fileID: 0}
+--- !u!114 &3993028647796701786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4791312809228775631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b734f2bd29eeddd4d85afb0c266228c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_HapticOutput:
+    m_InputSourceMode: 2
+    m_InputAction:
+      m_Name: Haptic
+      m_Type: 2
+      m_ExpectedControlType: 
+      m_Id: 9b655fa4-add3-434f-afbb-be336a147867
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_InputActionReference: {fileID: 0}
+    m_ObjectReferenceObject: {fileID: 0}
+  m_AmplitudeMultiplier: 1
 --- !u!1 &9079737696356562621
 GameObject:
   m_ObjectHideFlags: 0

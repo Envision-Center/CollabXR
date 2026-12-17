@@ -1124,6 +1124,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2348234368943073642}
     m_Modifications:
+    - target: {fileID: 3993028647796701786, guid: 2d5c32fc863dc9b46af8e1cd5b79833c, type: 3}
+      propertyPath: m_HapticOutput.m_InputActionReference
+      value: 
+      objectReference: {fileID: 2622385930115156601, guid: c16bec1293091734f8e6ea3e4b754abb, type: 3}
     - target: {fileID: 4076288804999397439, guid: 2d5c32fc863dc9b46af8e1cd5b79833c, type: 3}
       propertyPath: m_LocalScale.x
       value: -1
@@ -1219,6 +1223,10 @@ PrefabInstance:
       propertyPath: m_ControllerNode
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 3993028647796701786, guid: 2d5c32fc863dc9b46af8e1cd5b79833c, type: 3}
+      propertyPath: m_HapticOutput.m_InputActionReference
+      value: 
+      objectReference: {fileID: 8751873438714666062, guid: c16bec1293091734f8e6ea3e4b754abb, type: 3}
     - target: {fileID: 4076288804999397439, guid: 2d5c32fc863dc9b46af8e1cd5b79833c, type: 3}
       propertyPath: m_LocalScale.x
       value: 1
