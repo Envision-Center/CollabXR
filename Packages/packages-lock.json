@@ -5,7 +5,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "3e7f8c52eb46548aa6c55db054112fab4ec48211"
+      "hash": "0369109189afdabab07900722fe2eb87215707bd"
     },
     "com.atteneder.gltfast": {
       "version": "6.20.0",
@@ -44,14 +44,16 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "3d6acd5bdf9a96de842fcf74490c714ee08061bd"
+      "hash": "c9c8ea8ad569a839e49e1a4c370e20d5aaedd6cc"
     },
     "com.meta.xr.depthapi.urp": {
       "version": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi.urp",
       "depth": 0,
       "source": "git",
-      "dependencies": {},
-      "hash": "3d6acd5bdf9a96de842fcf74490c714ee08061bd"
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "14.0.0"
+      },
+      "hash": "c9c8ea8ad569a839e49e1a4c370e20d5aaedd6cc"
     },
     "com.meta.xr.mrutilitykit": {
       "version": "210.0.0",
@@ -111,7 +113,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "ad2a81ec3068eafd48753df1825a8dd7201ce60c"
+      "hash": "c7923746fa5e95916bf1a4087eceadb72305d5b5"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
@@ -163,8 +165,8 @@
       "depth": 0,
       "source": "builtin",
       "dependencies": {
-        "com.unity.ide.visualstudio": "2.0.27",
-        "com.unity.ide.rider": "3.1.0",
+        "com.unity.ide.visualstudio": "2.0.30",
+        "com.unity.ide.rider": "3.1.3",
         "com.unity.editorcoroutines": "1.1.0",
         "com.unity.performance.profile-analyzer": "1.5.0",
         "com.unity.test-framework": "1.6.0",
@@ -172,23 +174,21 @@
       }
     },
     "com.unity.ide.rider": {
-      "version": "3.1.0",
+      "version": "3.1.3",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.ide.visualstudio": {
-      "version": "2.0.27",
+      "version": "2.0.30",
       "depth": 0,
       "source": "registry",
-      "dependencies": {
-        "com.unity.test-framework": "1.1.33"
-      },
+      "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.inputsystem": {
-      "version": "1.20.1",
+      "version": "1.20.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -204,7 +204,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.mobile.android-logcat": {
-      "version": "1.4.7",
+      "version": "1.5.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -254,7 +254,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.recorder": {
-      "version": "5.1.7",
+      "version": "5.1.8",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -320,7 +320,7 @@
       }
     },
     "com.unity.splines": {
-      "version": "2.9.1",
+      "version": "2.9.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
