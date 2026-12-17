@@ -1,7 +1,11 @@
 name: Validate Code
-run-name: Performs simple code analysis for CollabXR
-# on: [push, workflow_dispatch]
-on: [workflow_dispatch] # Disabled for now until we actually have unit tests
+run-name: Editor compilation and unit testing for CollabXR
+on: [push, workflow_dispatch]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Do not cancel release tags
+  cancel-in-progress: ${{ !contains(github.ref, 'v1.')}}
 
 jobs:
   validate-code:
