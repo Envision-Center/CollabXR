@@ -68,6 +68,13 @@ jobs:
           unity-version: ${{ env.UNITY_ENGINE_VERSION }}
           photon-install-path: $GITHUB_WORKSPACE/Assets
 
+      - name: Preflight
+        env:
+          UNITY_SERVICE_ACCOUNT_ID: ${{ secrets.UNITY_SERVICE_ACCOUNT_ID }}
+          UNITY_SERVICE_ACCOUNT_SECRET: ${{ secrets.UNITY_SERVICE_ACCOUNT_SECRET }}
+          UNITY_LICENSING_SERVER_API_KEY: ${{ secrets.UNITY_LICENSING_SERVER_API_KEY }}
+        run: unity doctor --ci
+
       # https://github.com/needle-mirror/com.unity.test-framework/blob/master/Documentation~/reference-command-line.md
       # Note this command may take a while to run during initial compile
       - name: Run Unity Tests
@@ -75,6 +82,12 @@ jobs:
         shell: bash
         continue-on-error: true
         run: unity test . --verbose --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
+
+      - name: List Test Artifacts
+        id: test
+        shell: bash
+        run: |
+          ls ./results
 
       - name: Upload Test Results
         id: upload
@@ -84,7 +97,7 @@ jobs:
           secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           region: ${{ secrets.S3_REGION }}
           bucket: ${{ secrets.S3_BUCKET }}
-          filepath: ${{ github.workspace }}/results/
+          filepath: ${{ github.workspace }}/results
           filename: test-results.zip
 
       - name: Notify Failure
