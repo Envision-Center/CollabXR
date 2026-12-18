@@ -89,14 +89,14 @@ jobs:
 
       - name: Notify Failure
         id: notify-failure
-        if: ${{ secrets.EC_WEBHOOK != null && steps.test.outcome != 'success' }}
+        if: ${{ secrets.EC_WEBHOOK != null }} && ${{ steps.test.outcome != 'success' }}
         shell: bash
         run: |
           curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__FAILED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}
 
       - name: Notify Success
         id: notify-success
-        if: ${{ secrets.EC_WEBHOOK != null && steps.test.outcome == 'success' }}
+        if: ${{ secrets.EC_WEBHOOK != null }} && ${{ steps.test.outcome == 'success' }}
         shell: bash
         run: |
           curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__PASSED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}

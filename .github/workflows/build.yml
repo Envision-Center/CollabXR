@@ -2,7 +2,7 @@ name: Build CollabXR
 run-name: Build CollabXR for all platforms
 
 # Only trigger when validation succeeds
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 
 # Cancel old workflows if multiple commits are pushed to the same branch
 concurrency:
