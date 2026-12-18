@@ -98,6 +98,7 @@ jobs:
           bucket: ${{ secrets.S3_BUCKET }}
           filepath: ${{ github.workspace }}/results
           filename: test-results.zip
+          expected-size: 10
 
       - name: Notify Failure
         id: notify-failure

@@ -20,6 +20,10 @@ inputs:
   filename:
     description: "Name the uploaded file should have."
     required: true
+  expected-size:
+    description: "Check that the file is at least this size (in Kilobytes) before uploading."
+    required: false
+    default: 1000
 
 outputs:
   file-size:
@@ -76,7 +80,7 @@ runs:
           FILE_SIZE=$(du -k $FILENAME | cut -f1)
           echo "FILE_SIZE=${FILE_SIZE}" >> $GITHUB_ENV
           echo "FILE_SIZE=${FILE_SIZE}" >> "$GITHUB_OUTPUT"
-          if [[ $FILE_SIZE -lt 1000 ]]; then echo "File size of ${FILE_SIZE} was unexpected!!" && exit 1; fi
+          if [[ $FILE_SIZE -lt ${{ inputs.expected-size }} ]]; then echo "File size of ${FILE_SIZE} was unexpected!!" && exit 1; fi
 
           # Upload the file
           aws s3 cp ${FILENAME} $S3_PATH/$FOLDER_NAME/
