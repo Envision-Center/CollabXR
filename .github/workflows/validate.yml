@@ -71,5 +71,32 @@ jobs:
       # https://github.com/needle-mirror/com.unity.test-framework/blob/master/Documentation~/reference-command-line.md
       # Note this command may take a while to run during initial compile
       - name: Run Unity Tests
+        id: test
         shell: bash
-        run: unity test . --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
+        continue-on-error: true
+        run: unity test . --verbose --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
+
+      - name: Upload Test Results
+        id: upload
+        uses: ./.github/composite/upload
+        with:
+          access-key: ${{ vars.AWS_ACCESS_KEY }}
+          secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          region: ${{ secrets.S3_REGION }}
+          bucket: ${{ secrets.S3_BUCKET }}
+          filepath: ${{ github.workspace }}/results/
+          filename: test-results.zip
+
+      - name: Notify Failure
+        id: notify-failure
+        if: ${{ secrets.EC_WEBHOOK != null && steps.test.outcome != 'success' }}
+        shell: bash
+        run: |
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__FAILED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}
+
+      - name: Notify Success
+        id: notify-success
+        if: ${{ secrets.EC_WEBHOOK != null && steps.test.outcome == 'success' }}
+        shell: bash
+        run: |
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__PASSED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}
