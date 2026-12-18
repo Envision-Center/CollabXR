@@ -2,7 +2,7 @@ name: Build CollabXR
 run-name: Build CollabXR for all platforms
 
 # Only trigger when validation succeeds
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 
 # Cancel old workflows if multiple commits are pushed to the same branch
 concurrency:
@@ -84,7 +84,6 @@ jobs:
         with:
           unity-version: ${{ env.UNITY_ENGINE_VERSION }}
           keystore: ${{ secrets.COLLAB_KEYSTORE }}
-          token: ${{ secrets.ACCESS_TOKEN }}
           photon-install-path: $GITHUB_WORKSPACE/Assets
 
       # Quickly validate Unity license, editor install, disk space before building

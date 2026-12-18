@@ -7,21 +7,11 @@ inputs:
     required: true
   keystore:
     description: "Encoded keystore for code signing. Set to null for no keystore"
-    required: true
-  token:
-    description: "Access token for installing CollabXR"
+    required: false
+    default: null
   photon-install-path:
     description: "Where to install the Photon SDK"
     default: Assets
-
-# https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action#creating-an-action-metadata-file
-outputs:
-  unity:
-    description: "Install path of Unity"
-    value: ${{ steps.get-unity-path.outputs.UNITY_PATH }}
-  android-sdk:
-    description: "Install path of Android SDK Manager"
-    value: ${{ steps.get-unity-path.outputs.ANDROID_SDKMANAGER_PATH }}
 
 runs:
   using: composite
@@ -31,13 +21,13 @@ runs:
     - name: Install Unity CLI
       uses: Unity-Technologies/setup-unity-cli@v1
 
-    # Note that --accept-eula argument should automatically accept the Android SDK EULA
     - name: Install Unity Editor
       continue-on-error: true
       shell: bash
       run: unity install ${{ inputs.unity-version }} --yes --accept-eula --module windows-mono android --child-modules
 
     - name: Get Collab Keystore
+      id: setup-keystore
       if: ${{ inputs.keystore != null }}
       shell: bash
       run: echo "${{ inputs.keystore }}" | base64 -d -o collab.keystore
@@ -45,16 +35,6 @@ runs:
     - name: Copy Photon SDK
       shell: bash
       run: cp -r ~/Photon ${{ inputs.photon-install-path }}
-
-    # - name: Get Unity Editor Executable Paths for MacOS
-    #   # if: ${{ runner.os == 'macOS' }}
-    #   id: get-unity-path
-    #   shell: bash
-    #   run: |
-    #     export UNITY_PATH="$(unity install-path)/${{ inputs.unity-version }}/Unity.app/Contents/MacOS/Unity"
-    #     echo "UNITY_PATH=${UNITY_PATH}" >> "$GITHUB_OUTPUT"
-    #     export ANDROID_SDKMANAGER_PATH="$(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager"
-    #     echo "ANDROID_SDKMANAGER_PATH=${ANDROID_SDKMANAGER_PATH}" >> "$GITHUB_OUTPUT"
 
     - name: Accept Android SDK Licenses
       if: ${{ runner.os == 'macOS' }}
@@ -66,12 +46,3 @@ runs:
       #   key, value, and path arguments by ensuring we're only accessing directories
       run: |
         for sdkVersion in $(unity install-path)/${{ inputs.unity-version }}/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/*/; do [ -d "$sdkVersion" ] && yes | ${sdkVersion}/bin/sdkmanager --licenses; done
-
-    # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#detecting-the-operating-system
-    # - name: Get Unity Editor Executable Paths for Windows
-    #   if: ${{ runner.os == 'Windows' }}
-    #   id: get-unity-path
-    #   shell: pwsh
-    #   run: |
-    #     echo "UNITY_PATH=\"C:/Program Files/Unity/Hub/Editor/${{ inputs.unity-version }}/Editor/Unity.exe\"" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-    #     echo "ANDROID_SDKMANAGER_PATH=\"C:/Program Files/Unity/Hub/Editor/${{ inputs.unity-version }}/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/16.0/bin/sdkmanager.bat\"" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append

@@ -99,3 +99,5 @@ Assets/Resources/DevAgentSettings.asset.meta
 
 # Ignore test results
 results.xml
+test-results.xml
+[Rr]esults/

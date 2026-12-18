@@ -1,7 +1,11 @@
 name: Validate Code
-run-name: Performs simple code analysis for CollabXR
-# on: [push, workflow_dispatch]
-on: [workflow_dispatch] # Disabled for now until we actually have unit tests
+run-name: Editor compilation and unit testing for CollabXR
+on: [push, workflow_dispatch]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Do not cancel release tags
+  cancel-in-progress: ${{ !contains(github.ref, 'v1.')}}
 
 jobs:
   validate-code:
@@ -10,15 +14,20 @@ jobs:
         shell: bash
     runs-on: [self-hosted, macOS, ARM64]
     environment: ${{ github.event.inputs.environment }}
+    env:
+      # Report failures as GitHub Actions annotations, so a red step says what
+      # went wrong in the run summary instead of only inside the log.
+      UNITY_FORMAT: github
+      # Ensure CLI does not halt pipeline for input prompts
+      UNITY_NON_INTERACTIVE: "1"
+      # Engine version we're building with
+      UNITY_ENGINE_VERSION: 6000.3.30f1
 
     permissions:
       id-token: write
       contents: read
       actions: write
       statuses: write
-
-    env:
-      unity-hub: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
 
     steps:
       - name: Authenticate Envision Actions
@@ -27,37 +36,67 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
       - name: Set up Homebrew
         id: set-up-homebrew
         uses: Homebrew/actions/setup-homebrew@main
-      - name: Install Packages
+      - name: Install Git LFS
         shell: bash
-        run: brew install git-lfs dotnet && git lfs install
-
+        run: brew install git-lfs && git lfs install
       - name: Checkout CollabXR Repository
         uses: actions/checkout@v7
         with:
-          lfs: "true"
-          submodules: "true"
+          lfs: true
+          submodules: true
+          # We need an access token in order to load our build keys
+          # Note that you must go to your PERSONAL DEVELOPER SETTINGS and then change the resource owner to Envision-Center
+          # https://stackoverflow.com/a/77405973
           token: ${{ secrets.ACCESS_TOKEN }}
+          # token: ${{ steps.app-token.outputs.token }}
           ref: ${{ github.head_ref }}
           # Make sure the value of GITHUB_TOKEN will not be persisted in repo's config
           persist-credentials: false
           set-safe-directory: false
 
+      - name: Pull Git LFS
+        shell: bash
+        run: git lfs pull
+
       - name: Setup CollabXR
         id: setup
         uses: ./.github/composite/setup
         with:
-          unity-hub: "/Applications/Unity\\ Hub.app/Contents/MacOS/Unity\\ Hub"
-          unity-version: ${{ vars.UNITY_VERSION }}
-          keystore: ${{ secrets.COLLAB_KEYSTORE }}
-          token: ${{ secrets.ACCESS_TOKEN }}
+          unity-version: ${{ env.UNITY_ENGINE_VERSION }}
           photon-install-path: $GITHUB_WORKSPACE/Assets
 
       # https://github.com/needle-mirror/com.unity.test-framework/blob/master/Documentation~/reference-command-line.md
       # Note this command may take a while to run during initial compile
       - name: Run Unity Tests
+        id: test
         shell: bash
-        run: ( ${{ steps.setup.outputs.unity }} -runTests -batchmode -nographic -projectPath . -testResults results.xml -quitTimeout 60 -playerHeartbeatTimeout 30 && cat results.xml ) || echo "Tests failed to run"
+        continue-on-error: true
+        run: unity test . --verbose --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
+
+      - name: Upload Test Results
+        id: upload
+        uses: ./.github/composite/upload
+        with:
+          access-key: ${{ vars.AWS_ACCESS_KEY }}
+          secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          region: ${{ secrets.S3_REGION }}
+          bucket: ${{ secrets.S3_BUCKET }}
+          filepath: ${{ github.workspace }}/results/
+          filename: test-results.zip
+
+      - name: Notify Failure
+        id: notify-failure
+        if: ${{ secrets.EC_WEBHOOK != null }} && ${{ steps.test.outcome != 'success' }}
+        shell: bash
+        run: |
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__FAILED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}
+
+      - name: Notify Success
+        id: notify-success
+        if: ${{ secrets.EC_WEBHOOK != null }} && ${{ steps.test.outcome == 'success' }}
+        shell: bash
+        run: |
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** unit tests [__PASSED__](${{ steps.upload.outputs.artifact-url || '(no url provided)' }})\"}" ${{ secrets.EC_WEBHOOK }}
