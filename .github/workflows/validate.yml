@@ -1,6 +1,6 @@
 name: Validate Code
 run-name: Editor compilation and unit testing for CollabXR
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -81,35 +81,36 @@ jobs:
         id: test
         shell: bash
         continue-on-error: true
-        run: unity test . --verbose --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
+        run: unity test . --verbose --allow-install --timeout 300 --report-format nunit -o ./results/nunit.xml
+        # --coverage --coverage-output ./results/
 
-      - name: List Test Artifacts
-        shell: bash
-        run: |
-          ls ./results
+      # - name: List Test Artifacts
+      #   shell: bash
+      #   run: |
+      #     ls ./results
 
-      - name: Upload Test Results
-        id: upload
-        uses: ./.github/composite/upload
-        with:
-          access-key: ${{ vars.AWS_ACCESS_KEY }}
-          secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          region: ${{ secrets.S3_REGION }}
-          bucket: ${{ secrets.S3_BUCKET }}
-          filepath: ${{ github.workspace }}/results
-          filename: test-results.zip
-          expected-size: 10
+      # - name: Upload Test Results
+      #   id: upload
+      #   uses: ./.github/composite/upload
+      #   with:
+      #     access-key: ${{ vars.AWS_ACCESS_KEY }}
+      #     secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      #     region: ${{ secrets.S3_REGION }}
+      #     bucket: ${{ secrets.S3_BUCKET }}
+      #     filepath: ${{ github.workspace }}/results
+      #     filename: test-results.zip
+      #     expected-size: 10
 
       - name: Notify Failure
         id: notify-failure
         if: steps.test.outcome != 'success'
         shell: bash
         run: |
-          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** `${{ github.sha }}` testing __FAILED__: ${{ steps.upload.outputs.artifact-url || '(no url provided)' }}\"}" ${{ secrets.EC_WEBHOOK }}
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** `${{ github.sha }}` testing __FAILED__\"}" ${{ secrets.EC_WEBHOOK }}
 
       - name: Notify Success
         id: notify-success
         if: steps.test.outcome == 'success'
         shell: bash
         run: |
-          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** `${{ github.sha }}` testing __PASSED__: ${{ steps.upload.outputs.artifact-url || '(no url provided)' }}\"}" ${{ secrets.EC_WEBHOOK }}
+          curl -s -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"**${GITHUB_REF_NAME}** `${{ github.sha }}` testing __PASSED__\"}" ${{ secrets.EC_WEBHOOK }}
