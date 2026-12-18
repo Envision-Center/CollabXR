@@ -84,7 +84,6 @@ jobs:
         run: unity test . --verbose --allow-install --timeout 300 --coverage --coverage-output ./results/ --report-format nunit -o ./results/nunit.xml
 
       - name: List Test Artifacts
-        id: test
         shell: bash
         run: |
           ls ./results
